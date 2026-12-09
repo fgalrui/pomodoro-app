@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { TaskItem } from '../types';
 import { ModeTheme } from '../constants';
-import { Check, Plus, Trash2 } from './icons';
+import { Check, ChevronDown, Plus, Trash2 } from './icons';
 
 interface TaskListProps {
   theme: ModeTheme;
   tasks: TaskItem[];
   activeTaskId: string | null;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
   onSelectTask: (id: string | null) => void;
   onAddTask: (title: string, estimatedPomodoros: number) => void;
   onToggleComplete: (id: string) => void;
@@ -20,6 +22,8 @@ const TaskList: React.FC<TaskListProps> = React.memo(
     theme,
     tasks,
     activeTaskId,
+    isCollapsed,
+    onToggleCollapse,
     onSelectTask,
     onAddTask,
     onToggleComplete,
@@ -31,6 +35,7 @@ const TaskList: React.FC<TaskListProps> = React.memo(
     const [newEstimate, setNewEstimate] = useState(1);
 
     const completedCount = tasks.filter((t) => t.completed).length;
+    const activeTask = tasks.find((t) => t.id === activeTaskId);
 
     const handleSubmit = (e: React.FormEvent) => {
       e.preventDefault();
@@ -44,31 +49,52 @@ const TaskList: React.FC<TaskListProps> = React.memo(
     return (
       <section
         aria-label="Lista de tareas"
-        className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded-2xl p-5 sm:p-6 mb-6 shadow-sm border border-white/70 dark:border-gray-800/80 transition-colors"
+        className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm rounded-2xl p-4 sm:p-5 mb-6 shadow-sm border border-white/70 dark:border-gray-800/80 transition-colors"
       >
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-2">
-            <span className={`w-1.5 h-1.5 rounded-full ${theme.dotBg}`} />
-            Tareas
-            {tasks.length > 0 && (
-              <span className="text-xs font-normal text-gray-400 dark:text-gray-500">
-                ({completedCount}/{tasks.length})
+        <div className={`flex items-center justify-between gap-2 ${isCollapsed ? '' : 'mb-4'}`}>
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-expanded={!isCollapsed}
+            className="flex items-center gap-2 min-w-0 text-left cursor-pointer group focus:outline-none"
+          >
+            <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${theme.dotBg}`} />
+            <h2 className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
+              Tareas
+              {tasks.length > 0 && (
+                <span className="text-xs font-normal text-gray-400 dark:text-gray-500">
+                  ({completedCount}/{tasks.length})
+                </span>
+              )}
+            </h2>
+            {isCollapsed && activeTask && (
+              <span className="text-xs text-gray-400 dark:text-gray-500 truncate max-w-[180px] sm:max-w-[260px]">
+                · {activeTask.title}
               </span>
             )}
-          </h2>
-          {completedCount > 0 && (
+            <ChevronDown
+              size={15}
+              className={`text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-200 transition-transform duration-300 flex-shrink-0 ${
+                isCollapsed ? '-rotate-90' : 'rotate-0'
+              }`}
+            />
+          </button>
+
+          {!isCollapsed && completedCount > 0 && (
             <button
               type="button"
               onClick={onClearCompleted}
-              className="text-xs text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+              className="text-xs text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer flex-shrink-0"
             >
               Limpiar completadas
             </button>
           )}
         </div>
 
-        {/* Add Task Form */}
-        <form onSubmit={handleSubmit} className="flex items-center gap-2 mb-4">
+        {!isCollapsed && (
+          <div className="animate-fade-in">
+            {/* Add Task Form */}
+            <form onSubmit={handleSubmit} className="flex items-center gap-2 mb-4">
           <input
             type="text"
             value={newTitle}
@@ -147,9 +173,9 @@ const TaskList: React.FC<TaskListProps> = React.memo(
                           : `Marcar "${task.title}" como completada`
                       }
                       onClick={() => onToggleComplete(task.id)}
-                      className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer ${
+                      className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 transition-all duration-200 active:scale-90 cursor-pointer ${
                         task.completed
-                          ? `${theme.accentBg} ${theme.accentCheckText} border-transparent`
+                          ? `${theme.accentBg} ${theme.accentCheckText} border-transparent scale-105`
                           : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-400'
                       }`}
                     >
@@ -234,7 +260,9 @@ const TaskList: React.FC<TaskListProps> = React.memo(
                 </li>
               );
             })}
-          </ul>
+            </ul>
+          )}
+          </div>
         )}
       </section>
     );

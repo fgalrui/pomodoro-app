@@ -1,12 +1,12 @@
 import React from 'react';
 import { PomodoroMode, ThemePreset } from '../types';
 import { getModeTheme, formatTime } from '../constants';
+import { useTimerTick } from '../context/TimerContext';
 import { Lock } from './icons';
 
 interface FocusGuardModalProps {
   themePreset: ThemePreset;
   targetMode: PomodoroMode;
-  timeLeft: number;
   isRunning: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -15,11 +15,11 @@ interface FocusGuardModalProps {
 const FocusGuardModal: React.FC<FocusGuardModalProps> = ({
   themePreset,
   targetMode,
-  timeLeft,
   isRunning,
   onCancel,
   onConfirm,
 }) => {
+  const timeLeft = useTimerTick();
   const focusTheme = getModeTheme(themePreset, 'pomodoro');
   const targetLabel = getModeTheme(themePreset, targetMode).shortLabel;
 

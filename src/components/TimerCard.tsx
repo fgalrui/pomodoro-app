@@ -1,15 +1,16 @@
 import React from 'react';
 import { PomodoroMode } from '../types';
 import { ModeTheme, formatTime } from '../constants';
+import { useTimerTick } from '../context/TimerContext';
 import { Play, Pause, RotateCcw, SkipForward } from './icons';
 
 interface TimerCardProps {
   mode: PomodoroMode;
   theme: ModeTheme;
-  timeLeft: number;
-  progress: number;
+  totalDuration: number;
   isRunning: boolean;
   isCelebrating: boolean;
+  isZenMode: boolean;
   currentTask: string;
   todaySessionNumber: number;
   completedInCycle: number; // 0..3
@@ -22,13 +23,13 @@ const RING_RADIUS = 112;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const SPARKLE_ANGLES = [0, 36, 72, 108, 144, 180, 216, 252, 288, 324];
 
-const TimerCard: React.FC<TimerCardProps> = ({
+const TimerCard: React.FC<TimerCardProps> = React.memo(({
   mode,
   theme,
-  timeLeft,
-  progress,
+  totalDuration,
   isRunning,
   isCelebrating,
+  isZenMode,
   currentTask,
   todaySessionNumber,
   completedInCycle,
@@ -36,6 +37,8 @@ const TimerCard: React.FC<TimerCardProps> = ({
   onReset,
   onSkip,
 }) => {
+  const timeLeft = useTimerTick();
+  const progress = totalDuration > 0 ? ((totalDuration - timeLeft) / totalDuration) * 100 : 0;
   const clampedProgress = Math.max(0, Math.min(100, progress));
   const strokeDashoffset = RING_CIRCUMFERENCE * (1 - clampedProgress / 100);
 
@@ -46,7 +49,13 @@ const TimerCard: React.FC<TimerCardProps> = ({
   const showTipDot = clampedProgress > 0.5 && clampedProgress < 99.8;
 
   return (
-    <main className="bg-white/85 dark:bg-gray-900/85 backdrop-blur-md rounded-3xl p-6 sm:p-10 mb-6 relative overflow-hidden shadow-xl shadow-gray-900/5 dark:shadow-black/30 border border-white/80 dark:border-gray-800/80 transition-colors duration-300">
+    <main
+      className={`bg-white/85 dark:bg-gray-900/85 backdrop-blur-md rounded-3xl p-6 sm:p-10 mb-6 relative overflow-hidden border border-white/80 dark:border-gray-800/80 transition-all duration-500 ease-out ${
+        isZenMode
+          ? 'shadow-2xl shadow-gray-900/10 dark:shadow-black/50 sm:scale-[1.03]'
+          : 'shadow-xl shadow-gray-900/5 dark:shadow-black/30 scale-100'
+      }`}
+    >
       {/* Top GPU-accelerated progress bar */}
       <div className="absolute top-0 left-0 right-0 h-1.5 bg-gray-100 dark:bg-gray-800">
         <div
@@ -218,6 +227,8 @@ const TimerCard: React.FC<TimerCardProps> = ({
       </div>
     </main>
   );
-};
+});
+
+TimerCard.displayName = 'TimerCard';
 
 export default TimerCard;

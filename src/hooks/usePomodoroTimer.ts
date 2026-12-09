@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Durations, PersistedTimerState, PomodoroMode } from '../types';
+import { computeNextTickDelayMs, computeRemainingSeconds } from '../utils/analytics';
 
 const TIMER_STORAGE_KEY = 'pomodoro-active-timer-v2';
 
@@ -21,7 +22,7 @@ function loadInitialTimerState(durations: Durations): PersistedTimerState {
         : 'pomodoro';
 
     if (parsed.isRunning && typeof parsed.endTime === 'number') {
-      const remaining = Math.max(0, Math.ceil((parsed.endTime - Date.now()) / 1000));
+      const remaining = computeRemainingSeconds(parsed.endTime, Date.now());
       if (remaining > 0) {
         return {
           mode,
@@ -30,7 +31,6 @@ function loadInitialTimerState(durations: Durations): PersistedTimerState {
           remainingSeconds: remaining,
         };
       }
-      // Expired while page was closed: reset cleanly to the mode's duration
       return {
         mode,
         isRunning: false,
@@ -55,7 +55,7 @@ function loadInitialTimerState(durations: Durations): PersistedTimerState {
   }
 }
 
-interface UsePomodoroTimerOptions {
+export interface UsePomodoroTimerOptions {
   durations: Durations;
   onComplete: (completedMode: PomodoroMode) => void;
   onStart?: () => void;
@@ -72,10 +72,15 @@ export function usePomodoroTimer({ durations, onComplete, onStart }: UsePomodoro
   const [timeLeft, setTimeLeft] = useState<number>(initial.current.remainingSeconds);
 
   const endTimeRef = useRef<number | null>(initial.current.endTime);
+  const timeLeftRef = useRef<number>(initial.current.remainingSeconds);
   const onCompleteRef = useRef(onComplete);
   const onStartRef = useRef(onStart);
   const prevDurationRef = useRef<number>(durations[initial.current.mode]);
   const prevModeRef = useRef<PomodoroMode>(initial.current.mode);
+
+  useEffect(() => {
+    timeLeftRef.current = timeLeft;
+  }, [timeLeft]);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -100,8 +105,7 @@ export function usePomodoroTimer({ durations, onComplete, onStart }: UsePomodoro
     }
   }, [mode, isRunning, timeLeft]);
 
-  // Only reset timeLeft if the user changed the duration of the active mode while NOT running
-  // and the timer was not partially paused (or if duration changed explicitly)
+  // Reset timeLeft only if the user explicitly edited the active mode's duration while paused
   useEffect(() => {
     const currentDuration = durations[mode];
     const durationChanged = prevDurationRef.current !== currentDuration && prevModeRef.current === mode;
@@ -110,44 +114,61 @@ export function usePomodoroTimer({ durations, onComplete, onStart }: UsePomodoro
 
     if (durationChanged && !isRunning) {
       endTimeRef.current = null;
-      setTimeLeft(currentDuration * 60);
+      const nextSeconds = currentDuration * 60;
+      timeLeftRef.current = nextSeconds;
+      setTimeLeft(nextSeconds);
     }
   }, [durations, mode, isRunning]);
 
-  // Drift-free countdown driven by Date.now() + visibilitychange sync
+  // Exact second-boundary aligned setTimeout + visibilitychange sync (1 wakeup/sec, 0 drift)
   useEffect(() => {
     if (!isRunning) return;
 
     if (endTimeRef.current === null) {
-      endTimeRef.current = Date.now() + timeLeft * 1000;
+      endTimeRef.current = Date.now() + timeLeftRef.current * 1000;
     }
 
-    const syncTick = () => {
-      if (endTimeRef.current === null) return;
-      const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+    let timeoutId: number | null = null;
+    let cancelled = false;
+
+    const scheduleNext = () => {
+      if (cancelled || endTimeRef.current === null) return;
+      const now = Date.now();
+      const remaining = computeRemainingSeconds(endTimeRef.current, now);
+      timeLeftRef.current = remaining;
       setTimeLeft((prev) => (prev !== remaining ? remaining : prev));
 
       if (remaining <= 0) {
         endTimeRef.current = null;
         setIsRunning(false);
         onCompleteRef.current(mode);
+        return;
       }
+
+      const delay = computeNextTickDelayMs(endTimeRef.current, now);
+      timeoutId = window.setTimeout(scheduleNext, delay);
     };
 
-    const intervalId = window.setInterval(syncTick, 250);
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        syncTick();
+        if (timeoutId !== null) {
+          window.clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+        scheduleNext();
       }
     };
 
+    scheduleNext();
     document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
-      window.clearInterval(intervalId);
+      cancelled = true;
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-    // Intentionally excluding timeLeft so the interval doesn't reset every second
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRunning, mode]);
 
   const switchMode = useCallback(
@@ -155,6 +176,7 @@ export function usePomodoroTimer({ durations, onComplete, onStart }: UsePomodoro
       const nextSeconds = durations[newMode] * 60;
       prevModeRef.current = newMode;
       prevDurationRef.current = durations[newMode];
+      timeLeftRef.current = nextSeconds;
       setMode(newMode);
       setTimeLeft(nextSeconds);
       if (autoStart) {
@@ -171,25 +193,32 @@ export function usePomodoroTimer({ durations, onComplete, onStart }: UsePomodoro
 
   const toggleTimer = useCallback(() => {
     if (!isRunning) {
-      const seconds = timeLeft > 0 ? timeLeft : durations[mode] * 60;
-      if (timeLeft <= 0) setTimeLeft(seconds);
+      const current = timeLeftRef.current;
+      const seconds = current > 0 ? current : durations[mode] * 60;
+      if (current <= 0) {
+        timeLeftRef.current = seconds;
+        setTimeLeft(seconds);
+      }
       endTimeRef.current = Date.now() + seconds * 1000;
       setIsRunning(true);
       onStartRef.current?.();
     } else {
       if (endTimeRef.current !== null) {
-        const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+        const remaining = computeRemainingSeconds(endTimeRef.current, Date.now());
+        timeLeftRef.current = remaining;
         setTimeLeft(remaining);
       }
       endTimeRef.current = null;
       setIsRunning(false);
     }
-  }, [durations, isRunning, mode, timeLeft]);
+  }, [durations, isRunning, mode]);
 
   const resetTimer = useCallback(() => {
     endTimeRef.current = null;
     setIsRunning(false);
-    setTimeLeft(durations[mode] * 60);
+    const nextSeconds = durations[mode] * 60;
+    timeLeftRef.current = nextSeconds;
+    setTimeLeft(nextSeconds);
   }, [durations, mode]);
 
   return {
