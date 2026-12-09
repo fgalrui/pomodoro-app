@@ -6,8 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   server: {
-    port: 3000,
-    host: '0.0.0.0',
+    port: 5173,
+    host: true,
+    watch: {
+      ignored: ['**/node_modules.nosync/**'],
+    },
   },
   plugins: [
     react(),
