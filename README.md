@@ -32,7 +32,9 @@ Aplicación web progresiva (**PWA**) de temporizador Pomodoro construida con **R
 - **Paleta adaptativa por modo**: colores coherentes con contraste WCAG AA para *Enfoque* (rosa), *Descanso corto* (turquesa) y *Descanso largo* (azul).
 - **Anillo de progreso circular SVG** + barra superior acelerada por GPU (`transform: scaleX`).
 - **Selector manual de modos** y botón de **Saltar sesión** (*Skip*).
-- **Tarea editable en marcha**: puedes escribir o ajustar tu tarea actual incluso mientras el reloj está corriendo.
+- **Lista de tareas con estimación de Pomodoros**: añade varias tareas, selecciona la tarea activa, ajusta los pomodoros estimados (`x/y`), márcalas como completadas y limpia las finalizadas.
+- **Bloqueo de enfoque con confirmación**: mientras estás en modo *Enfoque*, intentar cambiar a descanso o saltar la sesión muestra un modal de confirmación para evitar salidas accidentales.
+- **Modo Zen (`Z`)**: oculta cabecera, lista de tareas, estadísticas e historial para dejar únicamente el temporizador sin distracciones.
 - **Audio sintetizado con Web Audio API**: alertas de inicio/fin con control de volumen y botón de prueba, más **sonido ambiente / ruido blanco** integrado sin archivos externos (*Ruido blanco*, *Ruido rosa*, *Ruido marrón*, *Lluvia suave* y *Brisa*) con volumen independiente, previsualización en vivo y opción para reproducirlo solo durante las sesiones de enfoque.
 - **Tema claro / oscuro inteligente**: detecta `prefers-color-scheme` al inicio sin parpadeo (FOUC), respeta `prefers-reduced-motion` y usa roles ARIA (`role="switch"`, `role="tablist"`).
 - **Favicon dinámico optimizado**: muestra el progreso en la pestaña reutilizando un único `<canvas>` y actualizando solo ante cambios visuales relevantes.
@@ -46,7 +48,8 @@ Aplicación web progresiva (**PWA**) de temporizador Pomodoro construida con **R
 | `Espacio` | Iniciar / Pausar el temporizador |
 | `R` | Reiniciar la sesión actual |
 | `S` | Saltar a la siguiente sesión |
-| `Esc` | Cerrar el panel de configuración |
+| `Z` | Activar / Salir del modo Zen |
+| `Esc` | Cerrar confirmación, configuración o modo Zen |
 
 *(Los atajos se desactivan automáticamente mientras escribes en un campo de texto).*
 

@@ -15,6 +15,15 @@ export interface Session {
   task?: string;
 }
 
+export interface TaskItem {
+  id: string;
+  title: string;
+  estimatedPomodoros: number;
+  completedPomodoros: number;
+  completed: boolean;
+  createdAt: number;
+}
+
 export type SessionHistoryByDate = Record<string, Session[]>;
 
 export interface PersistedTimerState {
