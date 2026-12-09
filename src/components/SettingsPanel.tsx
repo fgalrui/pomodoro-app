@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Durations, PomodoroMode } from '../types';
-import { MODE_THEMES } from '../constants';
-import { X, Volume2, VolumeX, Trash2 } from './icons';
+import { AmbientSoundType, Durations, PomodoroMode } from '../types';
+import { AMBIENT_SOUNDS, MODE_THEMES } from '../constants';
+import { X, Volume2, VolumeX, Trash2, Waves } from './icons';
 import { isWakeLockSupported } from '../hooks/useWakeLock';
 
 interface SettingsPanelProps {
@@ -18,6 +18,14 @@ interface SettingsPanelProps {
   setSoundEnabled: (value: boolean) => void;
   volume: number;
   setVolume: (value: number) => void;
+  ambientSound: AmbientSoundType;
+  setAmbientSound: (value: AmbientSoundType) => void;
+  ambientVolume: number;
+  setAmbientVolume: (value: number) => void;
+  ambientOnlyDuringFocus: boolean;
+  setAmbientOnlyDuringFocus: (value: boolean) => void;
+  isPreviewingAmbient: boolean;
+  onTogglePreviewAmbient: () => void;
   keepScreenAwake: boolean;
   setKeepScreenAwake: (value: boolean) => void;
   onTestSound: () => void;
@@ -141,6 +149,14 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
     setSoundEnabled,
     volume,
     setVolume,
+    ambientSound,
+    setAmbientSound,
+    ambientVolume,
+    setAmbientVolume,
+    ambientOnlyDuringFocus,
+    setAmbientOnlyDuringFocus,
+    isPreviewingAmbient,
+    onTogglePreviewAmbient,
     keepScreenAwake,
     setKeepScreenAwake,
     onTestSound,
@@ -149,6 +165,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
   }) => {
     const [confirmReset, setConfirmReset] = useState(false);
     const theme = MODE_THEMES[mode];
+    const selectedAmbient = AMBIENT_SOUNDS.find((item) => item.id === ambientSound);
 
     return (
       <section
@@ -266,6 +283,89 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
                 Probar
               </button>
             </div>
+          </div>
+
+          <div className="border-t border-gray-100 dark:border-gray-800 my-4" />
+
+          {/* Ambient Sound / White Noise */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Waves size={16} className="text-gray-500 dark:text-gray-400" />
+                <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                  Sonido ambiente
+                </span>
+              </div>
+              {selectedAmbient && (
+                <span className="text-xs text-gray-400 dark:text-gray-500">
+                  {selectedAmbient.description}
+                </span>
+              )}
+            </div>
+
+            <div
+              role="radiogroup"
+              aria-label="Seleccionar sonido ambiente"
+              className="grid grid-cols-2 sm:grid-cols-3 gap-2"
+            >
+              {AMBIENT_SOUNDS.map((item) => {
+                const isSelected = ambientSound === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => setAmbientSound(item.id)}
+                    className={`px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer text-center border focus:outline-none focus-visible:ring-2 ${theme.ringFocus} ${
+                      isSelected
+                        ? `${theme.pillActive} border-transparent`
+                        : 'bg-gray-50 dark:bg-gray-800/70 text-gray-700 dark:text-gray-300 border-gray-200/70 dark:border-gray-700/70 hover:bg-gray-100 dark:hover:bg-gray-800'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {ambientSound !== 'none' && (
+              <div className="space-y-3 pt-1">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs text-gray-500 dark:text-gray-400">Volumen ambiente</span>
+                  <div className="flex items-center gap-3 flex-1 max-w-[230px]">
+                    <input
+                      type="range"
+                      min={0.05}
+                      max={1}
+                      step={0.05}
+                      value={ambientVolume}
+                      aria-label="Volumen de sonido ambiente"
+                      onChange={(e) => setAmbientVolume(parseFloat(e.target.value))}
+                      className="w-full accent-rose-600 cursor-pointer"
+                    />
+                    <button
+                      type="button"
+                      onClick={onTogglePreviewAmbient}
+                      className={`text-xs font-medium px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex-shrink-0 ${
+                        isPreviewingAmbient
+                          ? `${theme.pillActive}`
+                          : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200'
+                      }`}
+                    >
+                      {isPreviewingAmbient ? 'Detener' : 'Escuchar'}
+                    </button>
+                  </div>
+                </div>
+
+                <ToggleRow
+                  label="Solo durante sesiones de enfoque"
+                  checked={ambientOnlyDuringFocus}
+                  activeBgClass={theme.switchBg}
+                  onChange={setAmbientOnlyDuringFocus}
+                />
+              </div>
+            )}
           </div>
 
           <div className="border-t border-gray-100 dark:border-gray-800 pt-4 flex items-center justify-between">

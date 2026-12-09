@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Durations, PomodoroMode, Session, SessionHistoryByDate } from './types';
+import { AmbientSoundType, Durations, PomodoroMode, Session, SessionHistoryByDate } from './types';
 import {
+  AMBIENT_SOUNDS,
   DEFAULT_DAILY_GOAL,
   DEFAULT_DURATIONS,
   MAX_HISTORY_DAYS,
@@ -8,7 +9,7 @@ import {
   formatTime,
   getTodayISODate,
 } from './constants';
-import { Bell, Settings, Moon, Sun, Volume2, VolumeX, X } from './components/icons';
+import { Bell, Settings, Moon, Sun, Volume2, VolumeX, Waves, X } from './components/icons';
 import ModeSelector from './components/ModeSelector';
 import TimerCard from './components/TimerCard';
 import StatsGrid from './components/StatsGrid';
@@ -16,6 +17,7 @@ import SessionHistory from './components/SessionHistory';
 import SettingsPanel from './components/SettingsPanel';
 import { usePersistentState } from './hooks/usePersistentState';
 import { useAudio } from './hooks/useAudio';
+import { useAmbientSound } from './hooks/useAmbientSound';
 import { useNotification } from './hooks/useNotification';
 import { useFavicon } from './hooks/useFavicon';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -70,6 +72,19 @@ function App() {
     true
   );
   const [volume, setVolume] = usePersistentState<number>('pomodoro-sound-volume', 0.8);
+  const [ambientSound, setAmbientSound] = usePersistentState<AmbientSoundType>(
+    'pomodoro-ambient-sound',
+    'none'
+  );
+  const [ambientVolume, setAmbientVolume] = usePersistentState<number>(
+    'pomodoro-ambient-volume',
+    0.45
+  );
+  const [ambientOnlyDuringFocus, setAmbientOnlyDuringFocus] = usePersistentState<boolean>(
+    'pomodoro-ambient-focus-only',
+    true
+  );
+  const [isPreviewingAmbient, setIsPreviewingAmbient] = useState<boolean>(false);
   const [keepScreenAwake, setKeepScreenAwake] = usePersistentState<boolean>(
     'pomodoro-wake-lock',
     true
@@ -211,6 +226,30 @@ function App() {
   // Keep screen awake while timer runs (if enabled & supported)
   useWakeLock(isRunning && keepScreenAwake);
 
+  // Stop ambient preview if settings close or sound is turned off
+  useEffect(() => {
+    if (!showSettings || ambientSound === 'none') {
+      setIsPreviewingAmbient(false);
+    }
+  }, [showSettings, ambientSound]);
+
+  // Ambient sound engine (Web Audio API)
+  const shouldPlayAmbient =
+    ambientSound !== 'none' &&
+    (isPreviewingAmbient ||
+      (isRunning && soundEnabled && (!ambientOnlyDuringFocus || mode === 'pomodoro')));
+
+  useAmbientSound({
+    sound: ambientSound,
+    volume: ambientVolume,
+    isPlaying: shouldPlayAmbient,
+  });
+
+  const activeAmbientLabel = useMemo(
+    () => AMBIENT_SOUNDS.find((item) => item.id === ambientSound)?.label ?? '',
+    [ambientSound]
+  );
+
   // Derived progress & theme
   const theme = MODE_THEMES[mode];
   const totalDuration = durations[mode] * 60;
@@ -242,6 +281,10 @@ function App() {
   }, [mode, switchMode, todaySessions.length]);
 
   const handleCloseSettings = useCallback(() => setShowSettings(false), []);
+  const handleTogglePreviewAmbient = useCallback(
+    () => setIsPreviewingAmbient((prev) => !prev),
+    []
+  );
   const handleTestSound = useCallback(() => playSound('test', true), [playSound]);
   const handleResetStats = useCallback(() => {
     setHistoryByDate({});
@@ -346,6 +389,26 @@ function App() {
               Activar notificaciones de escritorio
             </button>
           )}
+
+          {ambientSound !== 'none' && (
+            <div className="mt-3 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowSettings(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-white/70 dark:bg-gray-900/70 text-gray-600 dark:text-gray-300 border border-gray-200/70 dark:border-gray-800 hover:bg-white dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                title="Configurar sonido ambiente"
+              >
+                <Waves
+                  size={13}
+                  className={shouldPlayAmbient ? 'text-rose-500 animate-pulse' : 'text-gray-400'}
+                />
+                <span>
+                  {activeAmbientLabel}
+                  {shouldPlayAmbient ? ' · Sonando' : ''}
+                </span>
+              </button>
+            </div>
+          )}
         </header>
 
         {/* Settings Panel */}
@@ -364,6 +427,14 @@ function App() {
             setSoundEnabled={setSoundEnabled}
             volume={volume}
             setVolume={setVolume}
+            ambientSound={ambientSound}
+            setAmbientSound={setAmbientSound}
+            ambientVolume={ambientVolume}
+            setAmbientVolume={setAmbientVolume}
+            ambientOnlyDuringFocus={ambientOnlyDuringFocus}
+            setAmbientOnlyDuringFocus={setAmbientOnlyDuringFocus}
+            isPreviewingAmbient={isPreviewingAmbient}
+            onTogglePreviewAmbient={handleTogglePreviewAmbient}
             keepScreenAwake={keepScreenAwake}
             setKeepScreenAwake={setKeepScreenAwake}
             onTestSound={handleTestSound}

@@ -1,4 +1,13 @@
-import { Durations, PomodoroMode } from './types';
+import { AmbientSoundType, Durations, PomodoroMode } from './types';
+
+export const AMBIENT_SOUNDS: { id: AmbientSoundType; label: string; description: string }[] = [
+  { id: 'none', label: 'Desactivado', description: 'Sin sonido de fondo' },
+  { id: 'white', label: 'Ruido blanco', description: 'Frecuencias uniformes suaves' },
+  { id: 'pink', label: 'Ruido rosa', description: 'Tono cálido y equilibrado' },
+  { id: 'brown', label: 'Ruido marrón', description: 'Grave y profundo para foco' },
+  { id: 'rain', label: 'Lluvia suave', description: 'Textura continua de lluvia' },
+  { id: 'wind', label: 'Brisa', description: 'Viento suave oscilante' },
+];
 
 export const DEFAULT_DURATIONS: Durations = {
   pomodoro: 25,

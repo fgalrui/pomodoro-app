@@ -33,7 +33,7 @@ Aplicación web progresiva (**PWA**) de temporizador Pomodoro construida con **R
 - **Anillo de progreso circular SVG** + barra superior acelerada por GPU (`transform: scaleX`).
 - **Selector manual de modos** y botón de **Saltar sesión** (*Skip*).
 - **Tarea editable en marcha**: puedes escribir o ajustar tu tarea actual incluso mientras el reloj está corriendo.
-- **Audio sintetizado con Web Audio API**: control de silencio, volumen y botón para probar el sonido sin archivos MP3 externos.
+- **Audio sintetizado con Web Audio API**: alertas de inicio/fin con control de volumen y botón de prueba, más **sonido ambiente / ruido blanco** integrado sin archivos externos (*Ruido blanco*, *Ruido rosa*, *Ruido marrón*, *Lluvia suave* y *Brisa*) con volumen independiente, previsualización en vivo y opción para reproducirlo solo durante las sesiones de enfoque.
 - **Tema claro / oscuro inteligente**: detecta `prefers-color-scheme` al inicio sin parpadeo (FOUC), respeta `prefers-reduced-motion` y usa roles ARIA (`role="switch"`, `role="tablist"`).
 - **Favicon dinámico optimizado**: muestra el progreso en la pestaña reutilizando un único `<canvas>` y actualizando solo ante cambios visuales relevantes.
 
