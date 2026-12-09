@@ -1,0 +1,101 @@
+# 🍅 Pomodoro · Enfoque Total
+
+Aplicación web progresiva (**PWA**) de temporizador Pomodoro construida con **React 19, TypeScript, Vite 6 y Tailwind CSS v4**. Diseñada para ofrecer una experiencia limpia, precisa incluso en segundo plano, accesible y 100 % funcional sin conexión.
+
+---
+
+## Capturas de pantalla
+
+| Modo Claro · Enfoque | Modo Oscuro · Descanso Corto |
+| :---: | :---: |
+| ![Modo Claro - Enfoque](docs/focus-light.png) | ![Modo Oscuro - Descanso Corto](docs/break-dark.png) |
+
+<details>
+<summary>Ver panel de Configuración</summary>
+
+![Panel de Configuración](docs/settings-dark.png)
+
+</details>
+
+---
+
+## Características principales
+
+### Precisión y fiabilidad
+- **Temporizador sin deriva en segundo plano**: calculado a partir de marcas de tiempo absolutas (`Date.now()`) con resincronización automática mediante `visibilitychange` (no sufre retrasos cuando cambias de pestaña o bloqueas la pantalla).
+- **Persistencia ante recargas**: si recargas o cierras la pestaña durante una sesión, el estado del reloj, el modo y la tarea actual se restauran automáticamente.
+- **Métricas diarias reales con cambio de medianoche**: separa el progreso de **hoy** del acumulado **histórico**, guarda el historial por fecha ISO (`YYYY-MM-DD`, con limpieza automática de más de 30 días) y calcula la **Meta Diaria** sobre las sesiones reales del día.
+- **Soporte PWA offline**: instalable en escritorio y móvil (macOS, iOS, Android) con Service Worker automático (`vite-plugin-pwa`).
+- **Screen Wake Lock API**: opción para mantener la pantalla encendida durante las sesiones activas (en navegadores compatibles).
+
+### Diseño, UX y accesibilidad
+- **Paleta adaptativa por modo**: colores coherentes con contraste WCAG AA para *Enfoque* (rosa), *Descanso corto* (turquesa) y *Descanso largo* (azul).
+- **Anillo de progreso circular SVG** + barra superior acelerada por GPU (`transform: scaleX`).
+- **Selector manual de modos** y botón de **Saltar sesión** (*Skip*).
+- **Tarea editable en marcha**: puedes escribir o ajustar tu tarea actual incluso mientras el reloj está corriendo.
+- **Audio sintetizado con Web Audio API**: control de silencio, volumen y botón para probar el sonido sin archivos MP3 externos.
+- **Tema claro / oscuro inteligente**: detecta `prefers-color-scheme` al inicio sin parpadeo (FOUC), respeta `prefers-reduced-motion` y usa roles ARIA (`role="switch"`, `role="tablist"`).
+- **Favicon dinámico optimizado**: muestra el progreso en la pestaña reutilizando un único `<canvas>` y actualizando solo ante cambios visuales relevantes.
+
+---
+
+## Atajos de teclado
+
+| Tecla | Acción |
+| :---: | :--- |
+| `Espacio` | Iniciar / Pausar el temporizador |
+| `R` | Reiniciar la sesión actual |
+| `S` | Saltar a la siguiente sesión |
+| `Esc` | Cerrar el panel de configuración |
+
+*(Los atajos se desactivan automáticamente mientras escribes en un campo de texto).*
+
+---
+
+## Stack técnico
+
+- **React 19** + **TypeScript 5.8** (`strict: true`)
+- **Vite 6** + **Tailwind CSS v4** (`@tailwindcss/vite`, sin CDN en tiempo de ejecución)
+- **vite-plugin-pwa** (manifest + Service Worker)
+- **Web Audio API**, **Notifications API** y **Screen Wake Lock API**
+
+---
+
+## Instalación y uso local
+
+```bash
+# Instalar dependencias
+npm install
+
+# Ejecutar en modo desarrollo
+npm run dev
+
+# Compilar para producción (TypeScript + Vite + PWA)
+npm run build
+
+# Previsualizar la build de producción
+npm run preview
+```
+
+---
+
+## Estructura del proyecto
+
+```text
+pomodoro-app/
+├── docs/                   # Capturas de pantalla para documentación
+├── public/
+│   └── icon.svg            # Icono vectorial de la app / PWA
+├── src/
+│   ├── components/         # ModeSelector, TimerCard, StatsGrid, SessionHistory, SettingsPanel, icons
+│   ├── hooks/              # usePomodoroTimer, useAudio, useFavicon, useNotification, useWakeLock, usePersistentState
+│   ├── App.tsx
+│   ├── constants.ts
+│   ├── index.css
+│   ├── main.tsx
+│   └── types.ts
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
+```

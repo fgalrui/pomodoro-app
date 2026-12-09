@@ -1,0 +1,6 @@
+{
+  "name": "Pomodoro · Enfoque Total",
+  "description": "Temporizador Pomodoro minimalista y de alto rendimiento con progreso circular SVG, temporizador sin deriva en segundo plano, estadísticas diarias, sonido sintetizado, atajos de teclado y soporte PWA offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
