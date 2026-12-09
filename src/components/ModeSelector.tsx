@@ -1,10 +1,11 @@
 import React from 'react';
-import { PomodoroMode } from '../types';
-import { MODE_THEMES } from '../constants';
+import { PomodoroMode, ThemePreset } from '../types';
+import { getModeTheme } from '../constants';
 import { Lock } from './icons';
 
 interface ModeSelectorProps {
   mode: PomodoroMode;
+  themePreset: ThemePreset;
   focusLocked?: boolean;
   onSelectMode: (mode: PomodoroMode) => void;
 }
@@ -12,7 +13,7 @@ interface ModeSelectorProps {
 const MODES: PomodoroMode[] = ['pomodoro', 'shortBreak', 'longBreak'];
 
 const ModeSelector: React.FC<ModeSelectorProps> = React.memo(
-  ({ mode, focusLocked = false, onSelectMode }) => {
+  ({ mode, themePreset, focusLocked = false, onSelectMode }) => {
     return (
       <div
         role="tablist"
@@ -23,7 +24,7 @@ const ModeSelector: React.FC<ModeSelectorProps> = React.memo(
           {MODES.map((item) => {
             const isActive = item === mode;
             const isLockedTarget = focusLocked && !isActive;
-            const theme = MODE_THEMES[item];
+            const itemTheme = getModeTheme(themePreset, item);
             return (
               <button
                 key={item}
@@ -36,14 +37,14 @@ const ModeSelector: React.FC<ModeSelectorProps> = React.memo(
                     : undefined
                 }
                 onClick={() => onSelectMode(item)}
-                className={`px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 ${theme.ringFocus} ${
+                className={`px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 ${itemTheme.ringFocus} ${
                   isActive
-                    ? theme.pillActive
+                    ? itemTheme.pillActive
                     : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
                 {isLockedTarget && <Lock size={12} className="opacity-65" />}
-                {theme.shortLabel}
+                {itemTheme.shortLabel}
               </button>
             );
           })}

@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { AmbientSoundType, Durations, PomodoroMode } from '../types';
-import { AMBIENT_SOUNDS, MODE_THEMES } from '../constants';
+import { AmbientSoundType, Durations, ThemePreset } from '../types';
+import { AMBIENT_SOUNDS, ModeTheme, THEME_PRESETS } from '../constants';
 import { X, Volume2, VolumeX, Trash2, Waves } from './icons';
 import { isWakeLockSupported } from '../hooks/useWakeLock';
 
 interface SettingsPanelProps {
-  mode: PomodoroMode;
+  theme: ModeTheme;
+  themePreset: ThemePreset;
+  setThemePreset: (value: ThemePreset) => void;
   durations: Durations;
   setDurations: (value: Durations) => void;
   dailyGoal: number;
@@ -136,7 +138,9 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ label, checked, activeBgClass, on
 
 const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
   ({
-    mode,
+    theme,
+    themePreset,
+    setThemePreset,
     durations,
     setDurations,
     dailyGoal,
@@ -164,7 +168,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
     onClose,
   }) => {
     const [confirmReset, setConfirmReset] = useState(false);
-    const theme = MODE_THEMES[mode];
     const selectedAmbient = AMBIENT_SOUNDS.find((item) => item.id === ambientSound);
 
     return (
@@ -185,6 +188,48 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
         </div>
 
         <div className="space-y-4">
+          {/* Visual Theme Color Presets */}
+          <div className="space-y-2.5">
+            <span className="text-sm font-medium text-gray-800 dark:text-gray-200 block">
+              Tema de color
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Seleccionar paleta de color"
+              className="grid grid-cols-5 gap-2"
+            >
+              {THEME_PRESETS.map((preset) => {
+                const isSelected = preset.id === themePreset;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => setThemePreset(preset.id)}
+                    className={`flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 ${theme.ringFocus} ${
+                      isSelected
+                        ? `${theme.softBg} ${theme.softBorder}`
+                        : 'bg-gray-50/80 dark:bg-gray-800/60 border-gray-200/70 dark:border-gray-700/70 hover:bg-gray-100 dark:hover:bg-gray-800'
+                    }`}
+                  >
+                    <span
+                      className="w-5 h-5 rounded-full shadow-xs ring-2 ring-white dark:ring-gray-900"
+                      style={{
+                        background: `linear-gradient(135deg, ${preset.swatchHex} 55%, ${preset.secondaryHex} 55%)`,
+                      }}
+                    />
+                    <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300 truncate max-w-full">
+                      {preset.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-gray-100 dark:border-gray-800 my-4" />
+
           <NumberInput
             id="setting-pomodoro"
             label="Pomodoro"
@@ -273,7 +318,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
                 disabled={!soundEnabled}
                 aria-label="Volumen de sonido"
                 onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className="w-full accent-rose-600 cursor-pointer disabled:opacity-40"
+                className={`w-full ${theme.accentRange} cursor-pointer disabled:opacity-40`}
               />
               <button
                 type="button"
@@ -342,7 +387,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
                       value={ambientVolume}
                       aria-label="Volumen de sonido ambiente"
                       onChange={(e) => setAmbientVolume(parseFloat(e.target.value))}
-                      className="w-full accent-rose-600 cursor-pointer"
+                      className={`w-full ${theme.accentRange} cursor-pointer`}
                     />
                     <button
                       type="button"

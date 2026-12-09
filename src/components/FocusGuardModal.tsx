@@ -1,9 +1,10 @@
 import React from 'react';
-import { PomodoroMode } from '../types';
-import { MODE_THEMES, formatTime } from '../constants';
+import { PomodoroMode, ThemePreset } from '../types';
+import { getModeTheme, formatTime } from '../constants';
 import { Lock } from './icons';
 
 interface FocusGuardModalProps {
+  themePreset: ThemePreset;
   targetMode: PomodoroMode;
   timeLeft: number;
   isRunning: boolean;
@@ -12,13 +13,15 @@ interface FocusGuardModalProps {
 }
 
 const FocusGuardModal: React.FC<FocusGuardModalProps> = ({
+  themePreset,
   targetMode,
   timeLeft,
   isRunning,
   onCancel,
   onConfirm,
 }) => {
-  const targetLabel = MODE_THEMES[targetMode].shortLabel;
+  const focusTheme = getModeTheme(themePreset, 'pomodoro');
+  const targetLabel = getModeTheme(themePreset, targetMode).shortLabel;
 
   return (
     <div
@@ -33,8 +36,10 @@ const FocusGuardModal: React.FC<FocusGuardModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center flex-shrink-0">
-            <Lock size={20} className="text-rose-600 dark:text-rose-400" />
+          <div
+            className={`w-10 h-10 rounded-xl ${focusTheme.softBg} flex items-center justify-center flex-shrink-0`}
+          >
+            <Lock size={20} className={focusTheme.softText} />
           </div>
           <div>
             <h2
@@ -58,7 +63,7 @@ const FocusGuardModal: React.FC<FocusGuardModalProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className={`px-4 py-2 rounded-xl text-sm font-semibold ${focusTheme.buttonBg} text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 ${focusTheme.ringFocus}`}
           >
             Seguir enfocado
           </button>

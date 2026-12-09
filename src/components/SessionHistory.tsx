@@ -1,12 +1,14 @@
 import React, { useMemo } from 'react';
 import { Session } from '../types';
+import { ModeTheme } from '../constants';
 import { CheckCircle2 } from './icons';
 
 interface SessionHistoryProps {
+  theme: ModeTheme;
   sessions: Session[];
 }
 
-const SessionHistory: React.FC<SessionHistoryProps> = React.memo(({ sessions }) => {
+const SessionHistory: React.FC<SessionHistoryProps> = React.memo(({ theme, sessions }) => {
   const reversedSessions = useMemo(() => [...sessions].reverse(), [sessions]);
 
   if (reversedSessions.length === 0) return null;
@@ -18,7 +20,7 @@ const SessionHistory: React.FC<SessionHistoryProps> = React.memo(({ sessions }) 
     >
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-2">
-          <span className="w-1.5 h-1.5 bg-rose-500 rounded-full" />
+          <span className={`w-1.5 h-1.5 rounded-full ${theme.dotBg}`} />
           Sesiones de Hoy
         </h2>
         <span className="text-xs text-gray-400 dark:text-gray-500">
@@ -33,8 +35,10 @@ const SessionHistory: React.FC<SessionHistoryProps> = React.memo(({ sessions }) 
             className="flex items-center justify-between text-sm py-2 border-b border-gray-100 dark:border-gray-800 last:border-0"
           >
             <div className="flex items-center gap-3 overflow-hidden">
-              <div className="w-8 h-8 bg-rose-50 dark:bg-rose-950/60 rounded-lg flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 size={16} className="text-rose-600 dark:text-rose-400" />
+              <div
+                className={`w-8 h-8 ${theme.softBg} rounded-lg flex items-center justify-center flex-shrink-0`}
+              >
+                <CheckCircle2 size={16} className={theme.softText} />
               </div>
               <div className="overflow-hidden">
                 <p className="text-gray-800 dark:text-gray-100 font-medium truncate">

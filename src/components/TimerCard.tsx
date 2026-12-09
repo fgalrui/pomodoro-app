@@ -1,15 +1,18 @@
 import React from 'react';
 import { PomodoroMode } from '../types';
-import { MODE_THEMES, formatTime } from '../constants';
+import { ModeTheme, formatTime } from '../constants';
 import { Play, Pause, RotateCcw, SkipForward } from './icons';
 
 interface TimerCardProps {
   mode: PomodoroMode;
+  theme: ModeTheme;
   timeLeft: number;
   progress: number;
   isRunning: boolean;
+  isCelebrating: boolean;
   currentTask: string;
   todaySessionNumber: number;
+  completedInCycle: number; // 0..3
   onToggle: () => void;
   onReset: () => void;
   onSkip: () => void;
@@ -17,21 +20,30 @@ interface TimerCardProps {
 
 const RING_RADIUS = 112;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const SPARKLE_ANGLES = [0, 36, 72, 108, 144, 180, 216, 252, 288, 324];
 
 const TimerCard: React.FC<TimerCardProps> = ({
   mode,
+  theme,
   timeLeft,
   progress,
   isRunning,
+  isCelebrating,
   currentTask,
   todaySessionNumber,
+  completedInCycle,
   onToggle,
   onReset,
   onSkip,
 }) => {
-  const theme = MODE_THEMES[mode];
   const clampedProgress = Math.max(0, Math.min(100, progress));
   const strokeDashoffset = RING_CIRCUMFERENCE * (1 - clampedProgress / 100);
+
+  // Tip dot coordinates in SVG space (since SVG is -rotate-90, angle 0 is 12 o'clock)
+  const tipAngle = (clampedProgress / 100) * 2 * Math.PI;
+  const tipX = 128 + RING_RADIUS * Math.cos(tipAngle);
+  const tipY = 128 + RING_RADIUS * Math.sin(tipAngle);
+  const showTipDot = clampedProgress > 0.5 && clampedProgress < 99.8;
 
   return (
     <main className="bg-white/85 dark:bg-gray-900/85 backdrop-blur-md rounded-3xl p-6 sm:p-10 mb-6 relative overflow-hidden shadow-xl shadow-gray-900/5 dark:shadow-black/30 border border-white/80 dark:border-gray-800/80 transition-colors duration-300">
@@ -44,12 +56,36 @@ const TimerCard: React.FC<TimerCardProps> = ({
       </div>
 
       {/* Session subtitle pill */}
-      <div className="flex items-center justify-center gap-2 mb-4">
+      <div className="flex items-center justify-center gap-2 mb-3">
         <span className={`w-2 h-2 rounded-full ${theme.dotBg} ${isRunning ? 'animate-pulse' : ''}`} />
         <span className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300">
           {theme.label}
           {mode === 'pomodoro' ? ` · #${todaySessionNumber}` : ''}
         </span>
+      </div>
+
+      {/* 4-dot Pomodoro Cycle Indicator */}
+      <div
+        className="flex items-center justify-center gap-2 mb-4"
+        aria-label={`Ciclo Pomodoro: ${completedInCycle} de 4 completados para descanso largo`}
+        title={`${completedInCycle}/4 pomodoros para descanso largo`}
+      >
+        {[0, 1, 2, 3].map((idx) => {
+          const isDone = idx < completedInCycle;
+          const isCurrent = idx === completedInCycle && mode === 'pomodoro';
+          return (
+            <span
+              key={idx}
+              className={`h-1.5 rounded-full transition-all duration-500 ${
+                isDone
+                  ? `w-6 ${theme.accentBg}`
+                  : isCurrent
+                    ? `w-6 ${theme.accentBg} ${isRunning ? 'opacity-80 animate-pulse' : 'opacity-35'}`
+                    : 'w-2.5 bg-gray-200 dark:bg-gray-700'
+              }`}
+            />
+          );
+        })}
       </div>
 
       {/* Current task display */}
@@ -59,10 +95,34 @@ const TimerCard: React.FC<TimerCardProps> = ({
           : 'Respira hondo y recarga energía'}
       </p>
 
-      {/* Circular SVG progress ring + Timer digits */}
+      {/* Circular SVG progress ring + Breathing Glow + Celebration + Digits */}
       <div className="relative mx-auto w-60 h-60 sm:w-68 sm:h-68 flex items-center justify-center mb-8">
+        {/* Breathing ambient glow behind ring while running */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-6 rounded-full blur-2xl transition-opacity duration-700 ${theme.glowBg} ${
+            isRunning ? 'opacity-100 animate-breathe' : 'opacity-0'
+          }`}
+        />
+
+        {/* Completion celebration pulse + radial sparkles */}
+        {isCelebrating && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div
+              className={`absolute inset-4 rounded-full border-2 ${theme.softBorder} animate-celebrate-ring`}
+            />
+            {SPARKLE_ANGLES.map((deg) => (
+              <span
+                key={deg}
+                className={`absolute top-1/2 left-1/2 w-2 h-2 rounded-full ${theme.accentBg} animate-sparkle`}
+                style={{ '--angle': `${deg}deg` } as React.CSSProperties}
+              />
+            ))}
+          </div>
+        )}
+
         <svg
-          className="w-full h-full -rotate-90"
+          className="w-full h-full -rotate-90 relative z-10"
           viewBox="0 0 256 256"
           aria-hidden="true"
         >
@@ -85,9 +145,18 @@ const TimerCard: React.FC<TimerCardProps> = ({
             strokeDashoffset={strokeDashoffset}
             className={`${theme.ringStroke} transition-[stroke-dashoffset,stroke] duration-500 ease-out`}
           />
+          {showTipDot && (
+            <circle
+              cx={tipX}
+              cy={tipY}
+              r="5.5"
+              fill={theme.accentHex}
+              className="transition-all duration-500 ease-out"
+            />
+          )}
         </svg>
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center">
           <div
             role="timer"
             aria-live="off"
@@ -96,7 +165,13 @@ const TimerCard: React.FC<TimerCardProps> = ({
             {formatTime(timeLeft)}
           </div>
           <span className="mt-2 text-xs uppercase tracking-widest text-gray-400 dark:text-gray-500 font-medium">
-            {isRunning ? 'En curso' : clampedProgress > 0 ? 'Pausado' : 'Listo'}
+            {isCelebrating
+              ? '¡Completado!'
+              : isRunning
+                ? 'En curso'
+                : clampedProgress > 0
+                  ? 'Pausado'
+                  : 'Listo'}
           </span>
         </div>
       </div>

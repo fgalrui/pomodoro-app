@@ -6,14 +6,15 @@ import {
   Session,
   SessionHistoryByDate,
   TaskItem,
+  ThemePreset,
 } from './types';
 import {
   AMBIENT_SOUNDS,
   DEFAULT_DAILY_GOAL,
   DEFAULT_DURATIONS,
   MAX_HISTORY_DAYS,
-  MODE_THEMES,
   formatTime,
+  getModeTheme,
   getTodayISODate,
 } from './constants';
 import {
@@ -86,6 +87,11 @@ function App() {
     'pomodoro-theme',
     getInitialDarkMode
   );
+  const [themePreset, setThemePreset] = usePersistentState<ThemePreset>(
+    'pomodoro-color-preset',
+    'classic'
+  );
+  const [isCelebrating, setIsCelebrating] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = usePersistentState<boolean>(
     'pomodoro-sound-enabled',
     true
@@ -185,6 +191,9 @@ function App() {
       setTodayDate(currentDay);
 
       if (completedMode === 'pomodoro') {
+        setIsCelebrating(true);
+        window.setTimeout(() => setIsCelebrating(false), 1800);
+
         const nextTodayCount = (historyByDate[currentDay]?.length ?? 0) + 1;
         const activeTitle = activeTask?.title.trim();
         const newSession: Session = {
@@ -292,7 +301,7 @@ function App() {
   );
 
   // Derived progress & theme
-  const theme = MODE_THEMES[mode];
+  const theme = useMemo(() => getModeTheme(themePreset, mode), [themePreset, mode]);
   const totalDuration = durations[mode] * 60;
   const progress = totalDuration > 0 ? ((totalDuration - timeLeft) / totalDuration) * 100 : 0;
 
@@ -578,7 +587,9 @@ function App() {
         {/* Settings Panel */}
         {!isZenMode && showSettings && (
           <SettingsPanel
-            mode={mode}
+            theme={theme}
+            themePreset={themePreset}
+            setThemePreset={setThemePreset}
             durations={durations}
             setDurations={setDurations}
             dailyGoal={dailyGoal}
@@ -610,6 +621,7 @@ function App() {
         {/* Mode Selector */}
         <ModeSelector
           mode={mode}
+          themePreset={themePreset}
           focusLocked={mode === 'pomodoro'}
           onSelectMode={handleSelectMode}
         />
@@ -617,15 +629,18 @@ function App() {
         {/* Main Timer Card */}
         <TimerCard
           mode={mode}
+          theme={theme}
           timeLeft={timeLeft}
           progress={progress}
           isRunning={isRunning}
+          isCelebrating={isCelebrating}
           currentTask={
             activeTask
               ? `${activeTask.title} (${activeTask.completedPomodoros}/${activeTask.estimatedPomodoros})`
               : ''
           }
           todaySessionNumber={todaySessions.length + 1}
+          completedInCycle={todaySessions.length % 4}
           onToggle={toggleTimer}
           onReset={resetTimer}
           onSkip={handleSkip}
@@ -635,7 +650,7 @@ function App() {
           <>
             {/* Integrated Task List with Pomodoro Estimates */}
             <TaskList
-              mode={mode}
+              theme={theme}
               tasks={tasks}
               activeTaskId={activeTaskId}
               onSelectTask={setActiveTaskId}
@@ -648,6 +663,7 @@ function App() {
 
             {/* Daily Stats */}
             <StatsGrid
+              theme={theme}
               todayCount={todaySessions.length}
               todayMinutes={todayMinutes}
               lifetimeMinutes={lifetimeMinutes}
@@ -655,7 +671,7 @@ function App() {
             />
 
             {/* Today's Session History */}
-            <SessionHistory sessions={todaySessions} />
+            <SessionHistory theme={theme} sessions={todaySessions} />
 
             {/* Subtle keyboard shortcuts hint (desktop) */}
             <footer className="hidden sm:flex items-center justify-center gap-4 mt-6 text-[11px] text-gray-400 dark:text-gray-500 select-none">
@@ -691,6 +707,7 @@ function App() {
       {/* Focus Lock Confirmation Modal */}
       {pendingFocusExit && (
         <FocusGuardModal
+          themePreset={themePreset}
           targetMode={pendingFocusExit}
           timeLeft={timeLeft}
           isRunning={isRunning}

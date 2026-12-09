@@ -1,5 +1,7 @@
 export type PomodoroMode = 'pomodoro' | 'shortBreak' | 'longBreak';
 
+export type ThemePreset = 'classic' | 'forest' | 'ocean' | 'sunset' | 'mono';
+
 export type AmbientSoundType = 'none' | 'white' | 'pink' | 'brown' | 'rain' | 'wind';
 
 export interface Durations {

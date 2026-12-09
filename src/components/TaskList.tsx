@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { PomodoroMode, TaskItem } from '../types';
-import { MODE_THEMES } from '../constants';
+import { TaskItem } from '../types';
+import { ModeTheme } from '../constants';
 import { Check, Plus, Trash2 } from './icons';
 
 interface TaskListProps {
-  mode: PomodoroMode;
+  theme: ModeTheme;
   tasks: TaskItem[];
   activeTaskId: string | null;
   onSelectTask: (id: string | null) => void;
@@ -17,7 +17,7 @@ interface TaskListProps {
 
 const TaskList: React.FC<TaskListProps> = React.memo(
   ({
-    mode,
+    theme,
     tasks,
     activeTaskId,
     onSelectTask,
@@ -29,7 +29,6 @@ const TaskList: React.FC<TaskListProps> = React.memo(
   }) => {
     const [newTitle, setNewTitle] = useState('');
     const [newEstimate, setNewEstimate] = useState(1);
-    const theme = MODE_THEMES[mode];
 
     const completedCount = tasks.filter((t) => t.completed).length;
 
@@ -124,12 +123,16 @@ const TaskList: React.FC<TaskListProps> = React.memo(
           <ul className="space-y-2 max-h-60 overflow-y-auto pr-1">
             {tasks.map((task) => {
               const isActive = task.id === activeTaskId;
+              const progressRatio = Math.min(
+                1,
+                task.completedPomodoros / Math.max(1, task.estimatedPomodoros)
+              );
               return (
                 <li
                   key={task.id}
-                  className={`group flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border transition-all ${
+                  className={`group relative overflow-hidden flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border transition-all ${
                     isActive
-                      ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-300/80 dark:border-rose-800/70 shadow-xs'
+                      ? `${theme.softBg} ${theme.softBorder} shadow-xs`
                       : 'bg-gray-50/70 dark:bg-gray-800/50 border-transparent hover:border-gray-200 dark:hover:border-gray-700'
                   }`}
                 >
@@ -157,7 +160,11 @@ const TaskList: React.FC<TaskListProps> = React.memo(
                       type="button"
                       onClick={() => onSelectTask(isActive ? null : task.id)}
                       className="text-left min-w-0 flex-1 cursor-pointer focus:outline-none"
-                      title={isActive ? 'Tarea activa (clic para deseleccionar)' : 'Seleccionar como tarea activa'}
+                      title={
+                        isActive
+                          ? 'Tarea activa (clic para deseleccionar)'
+                          : 'Seleccionar como tarea activa'
+                      }
                     >
                       <span
                         className={`block text-sm truncate transition-colors ${
@@ -175,7 +182,9 @@ const TaskList: React.FC<TaskListProps> = React.memo(
 
                   <div className="flex items-center gap-1.5 flex-shrink-0">
                     {isActive && !task.completed && (
-                      <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-rose-600/10 text-rose-700 dark:text-rose-300">
+                      <span
+                        className={`hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded ${theme.softBg} ${theme.softText}`}
+                      >
                         Activa
                       </span>
                     )}
@@ -210,6 +219,17 @@ const TaskList: React.FC<TaskListProps> = React.memo(
                     >
                       <Trash2 size={14} />
                     </button>
+                  </div>
+
+                  {/* Subtle bottom task progress bar */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-200/60 dark:bg-gray-700/50"
+                  >
+                    <div
+                      className={`h-full w-full origin-left ${theme.accentBg} transition-transform duration-500 ease-out`}
+                      style={{ transform: `scaleX(${task.completed ? 1 : progressRatio})` }}
+                    />
                   </div>
                 </li>
               );

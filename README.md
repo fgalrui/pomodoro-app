@@ -29,8 +29,9 @@ Aplicación web progresiva (**PWA**) de temporizador Pomodoro construida con **R
 - **Screen Wake Lock API**: opción para mantener la pantalla encendida durante las sesiones activas (en navegadores compatibles).
 
 ### Diseño, UX y accesibilidad
-- **Paleta adaptativa por modo**: colores coherentes con contraste WCAG AA para *Enfoque* (rosa), *Descanso corto* (turquesa) y *Descanso largo* (azul).
-- **Anillo de progreso circular SVG** + barra superior acelerada por GPU (`transform: scaleX`).
+- **5 temas de color personalizables**: *Clásico*, *Bosque*, *Océano*, *Atardecer* y *Monocromo* con contraste WCAG AA en modo claro y oscuro.
+- **Anillo de progreso circular SVG "vivo"**: halo radial con respiración suave mientras corre el temporizador, punto indicador en la punta del arco, celebración sutil al completar una sesión y barra superior acelerada por GPU (`transform: scaleX`).
+- **Indicadores visuales de progreso**: cápsulas de ciclo de 4 pomodoros en la tarjeta principal y mini-barras de progreso en la tarjeta de *Meta Diaria* y en cada tarea.
 - **Selector manual de modos** y botón de **Saltar sesión** (*Skip*).
 - **Lista de tareas con estimación de Pomodoros**: añade varias tareas, selecciona la tarea activa, ajusta los pomodoros estimados (`x/y`), márcalas como completadas y limpia las finalizadas.
 - **Bloqueo de enfoque con confirmación**: mientras estás en modo *Enfoque*, intentar cambiar a descanso o saltar la sesión muestra un modal de confirmación para evitar salidas accidentales.
