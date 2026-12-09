@@ -62,8 +62,9 @@ const FocusGuardModal: React.FC<FocusGuardModalProps> = ({
         <div className="flex items-center justify-end gap-2.5">
           <button
             type="button"
+            autoFocus
             onClick={onCancel}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold ${focusTheme.buttonBg} text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 ${focusTheme.ringFocus}`}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold ${focusTheme.buttonBg} transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 ${focusTheme.ringFocus}`}
           >
             Seguir enfocado
           </button>

@@ -69,6 +69,8 @@ export function useAmbientSound({ sound, volume, isPlaying }: UseAmbientSoundOpt
   const activeNodesRef = useRef<AudioNode[]>([]);
   const activeSourcesRef = useRef<AudioScheduledSourceNode[]>([]);
   const currentSoundRef = useRef<AmbientSoundType>('none');
+  const bufferCacheRef = useRef<Map<Exclude<AmbientSoundType, 'none'>, AudioBuffer>>(new Map());
+  const cleanupTimeoutRef = useRef<number | null>(null);
 
   const stopCurrentGraph = (immediate = false) => {
     const ctx = ctxRef.current;
@@ -79,6 +81,11 @@ export function useAmbientSound({ sound, volume, isPlaying }: UseAmbientSoundOpt
     activeSourcesRef.current = [];
     activeNodesRef.current = [];
     currentSoundRef.current = 'none';
+
+    if (cleanupTimeoutRef.current !== null) {
+      window.clearTimeout(cleanupTimeoutRef.current);
+      cleanupTimeoutRef.current = null;
+    }
 
     if (!ctx || !gain) {
       sources.forEach((s) => {
@@ -99,6 +106,7 @@ export function useAmbientSound({ sound, volume, isPlaying }: UseAmbientSoundOpt
     } catch {}
 
     const cleanup = () => {
+      cleanupTimeoutRef.current = null;
       sources.forEach((s) => {
         try {
           s.stop();
@@ -115,7 +123,7 @@ export function useAmbientSound({ sound, volume, isPlaying }: UseAmbientSoundOpt
     if (immediate) {
       cleanup();
     } else {
-      window.setTimeout(cleanup, fadeTime * 1000 + 60);
+      cleanupTimeoutRef.current = window.setTimeout(cleanup, fadeTime * 1000 + 60);
     }
   };
 
@@ -162,7 +170,12 @@ export function useAmbientSound({ sound, volume, isPlaying }: UseAmbientSoundOpt
       masterGainRef.current = masterGain;
 
       const source = ctx.createBufferSource();
-      source.buffer = createNoiseBuffer(ctx, sound);
+      let cachedBuffer = bufferCacheRef.current.get(sound);
+      if (!cachedBuffer) {
+        cachedBuffer = createNoiseBuffer(ctx, sound);
+        bufferCacheRef.current.set(sound, cachedBuffer);
+      }
+      source.buffer = cachedBuffer;
       source.loop = true;
 
       const nodes: AudioNode[] = [masterGain];
@@ -272,6 +285,7 @@ export function useAmbientSound({ sound, volume, isPlaying }: UseAmbientSoundOpt
   useEffect(() => {
     return () => {
       stopCurrentGraph(true);
+      bufferCacheRef.current.clear();
       if (ctxRef.current && ctxRef.current.state !== 'closed') {
         ctxRef.current.close().catch(() => {});
         ctxRef.current = null;

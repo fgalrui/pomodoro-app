@@ -108,7 +108,7 @@ const TaskList: React.FC<TaskListProps> = React.memo(
             type="submit"
             disabled={!newTitle.trim()}
             aria-label="Añadir tarea"
-            className={`${theme.buttonBg} text-white p-2.5 rounded-xl transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0`}
+            className={`${theme.buttonBg} p-2.5 rounded-xl transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0`}
           >
             <Plus size={18} />
           </button>
@@ -149,7 +149,7 @@ const TaskList: React.FC<TaskListProps> = React.memo(
                       onClick={() => onToggleComplete(task.id)}
                       className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer ${
                         task.completed
-                          ? `${theme.accentBg} border-transparent text-white`
+                          ? `${theme.accentBg} ${theme.accentCheckText} border-transparent`
                           : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-400'
                       }`}
                     >

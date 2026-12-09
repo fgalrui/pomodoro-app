@@ -150,8 +150,7 @@ const TimerCard: React.FC<TimerCardProps> = ({
               cx={tipX}
               cy={tipY}
               r="5.5"
-              fill={theme.accentHex}
-              className="transition-all duration-500 ease-out"
+              className={`${theme.ringFill} transition-all duration-500 ease-out`}
             />
           )}
         </svg>
@@ -191,7 +190,7 @@ const TimerCard: React.FC<TimerCardProps> = ({
         <button
           type="button"
           onClick={onToggle}
-          className={`${theme.buttonBg} text-white rounded-2xl px-8 sm:px-11 py-4 sm:py-4.5 flex items-center gap-3 transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-4 ${theme.ringFocus}`}
+          className={`${theme.buttonBg} rounded-2xl px-8 sm:px-11 py-4 sm:py-4.5 flex items-center gap-3 transition-all shadow-lg hover:scale-[1.02] active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-4 ${theme.ringFocus}`}
           aria-label={isRunning ? 'Pausar temporizador (Espacio)' : 'Iniciar temporizador (Espacio)'}
         >
           {isRunning ? (

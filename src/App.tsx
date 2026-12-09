@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   AmbientSoundType,
   Durations,
@@ -83,6 +83,10 @@ function App() {
     'pomodoro-autostart-pomodoros',
     false
   );
+  const [autoZenOnFocus, setAutoZenOnFocus] = usePersistentState<boolean>(
+    'pomodoro-auto-zen',
+    false
+  );
   const [isDarkMode, setIsDarkMode] = usePersistentState<boolean>(
     'pomodoro-theme',
     getInitialDarkMode
@@ -92,6 +96,7 @@ function App() {
     'classic'
   );
   const [isCelebrating, setIsCelebrating] = useState<boolean>(false);
+  const celebrateTimeoutRef = useRef<number | null>(null);
   const [soundEnabled, setSoundEnabled] = usePersistentState<boolean>(
     'pomodoro-sound-enabled',
     true
@@ -173,6 +178,15 @@ function App() {
     document.documentElement.classList.toggle('dark', isDarkMode);
   }, [isDarkMode]);
 
+  // Cleanup celebration timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (celebrateTimeoutRef.current !== null) {
+        window.clearTimeout(celebrateTimeoutRef.current);
+      }
+    };
+  }, []);
+
   // Complete session handler
   const handleStartSound = useCallback(() => {
     playSound('start');
@@ -192,7 +206,17 @@ function App() {
 
       if (completedMode === 'pomodoro') {
         setIsCelebrating(true);
-        window.setTimeout(() => setIsCelebrating(false), 1800);
+        if (celebrateTimeoutRef.current !== null) {
+          window.clearTimeout(celebrateTimeoutRef.current);
+        }
+        celebrateTimeoutRef.current = window.setTimeout(() => {
+          setIsCelebrating(false);
+          celebrateTimeoutRef.current = null;
+        }, 1800);
+
+        if (autoZenOnFocus) {
+          setIsZenMode(false);
+        }
 
         const nextTodayCount = (historyByDate[currentDay]?.length ?? 0) + 1;
         const activeTitle = activeTask?.title.trim();
@@ -250,6 +274,7 @@ function App() {
       activeTaskId,
       autoStartBreaks,
       autoStartPomodoros,
+      autoZenOnFocus,
       durations.pomodoro,
       historyByDate,
       playSound,
@@ -283,11 +308,21 @@ function App() {
     }
   }, [showSettings, ambientSound]);
 
-  // Ambient sound engine (Web Audio API)
+  // Auto-enter Zen Mode when a Focus session starts (if enabled in Settings)
+  const prevRunningRef = useRef<boolean>(isRunning);
+  useEffect(() => {
+    const justStarted = !prevRunningRef.current && isRunning;
+    prevRunningRef.current = isRunning;
+    if (justStarted && mode === 'pomodoro' && autoZenOnFocus) {
+      setShowSettings(false);
+      setIsZenMode(true);
+    }
+  }, [autoZenOnFocus, isRunning, mode]);
+
+  // Ambient sound engine (Web Audio API) — independent of alert chimes mute
   const shouldPlayAmbient =
     ambientSound !== 'none' &&
-    (isPreviewingAmbient ||
-      (isRunning && soundEnabled && (!ambientOnlyDuringFocus || mode === 'pomodoro')));
+    (isPreviewingAmbient || (isRunning && (!ambientOnlyDuringFocus || mode === 'pomodoro')));
 
   useAmbientSound({
     sound: ambientSound,
@@ -305,10 +340,14 @@ function App() {
   const totalDuration = durations[mode] * 60;
   const progress = totalDuration > 0 ? ((totalDuration - timeLeft) / totalDuration) * 100 : 0;
 
-  // Update browser tab title & throttled favicon
+  // Update browser tab title, throttled favicon, and PWA theme-color meta tag
   useEffect(() => {
     document.title = `${formatTime(timeLeft)} · ${theme.titleSuffix}`;
     updateFavicon(progress, theme.accentHex);
+    const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (metaTheme && metaTheme.content !== theme.accentHex) {
+      metaTheme.content = theme.accentHex;
+    }
   }, [timeLeft, theme.titleSuffix, theme.accentHex, progress, updateFavicon]);
 
   const handleSelectMode = useCallback(
@@ -572,7 +611,7 @@ function App() {
                 >
                   <Waves
                     size={13}
-                    className={shouldPlayAmbient ? 'text-rose-500 animate-pulse' : 'text-gray-400'}
+                    className={shouldPlayAmbient ? `${theme.softText} animate-pulse` : 'text-gray-400'}
                   />
                   <span>
                     {activeAmbientLabel}
@@ -598,6 +637,8 @@ function App() {
             setAutoStartBreaks={setAutoStartBreaks}
             autoStartPomodoros={autoStartPomodoros}
             setAutoStartPomodoros={setAutoStartPomodoros}
+            autoZenOnFocus={autoZenOnFocus}
+            setAutoZenOnFocus={setAutoZenOnFocus}
             soundEnabled={soundEnabled}
             setSoundEnabled={setSoundEnabled}
             volume={volume}

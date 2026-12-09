@@ -16,6 +16,8 @@ interface SettingsPanelProps {
   setAutoStartBreaks: (value: boolean) => void;
   autoStartPomodoros: boolean;
   setAutoStartPomodoros: (value: boolean) => void;
+  autoZenOnFocus: boolean;
+  setAutoZenOnFocus: (value: boolean) => void;
   soundEnabled: boolean;
   setSoundEnabled: (value: boolean) => void;
   volume: number;
@@ -149,6 +151,8 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
     setAutoStartBreaks,
     autoStartPomodoros,
     setAutoStartPomodoros,
+    autoZenOnFocus,
+    setAutoZenOnFocus,
     soundEnabled,
     setSoundEnabled,
     volume,
@@ -196,7 +200,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
             <div
               role="radiogroup"
               aria-label="Seleccionar paleta de color"
-              className="grid grid-cols-5 gap-2"
+              className="grid grid-cols-3 sm:grid-cols-5 gap-2"
             >
               {THEME_PRESETS.map((preset) => {
                 const isSelected = preset.id === themePreset;
@@ -284,6 +288,12 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
             checked={autoStartPomodoros}
             activeBgClass={theme.switchBg}
             onChange={setAutoStartPomodoros}
+          />
+          <ToggleRow
+            label="Auto-activar modo Zen al enfocar"
+            checked={autoZenOnFocus}
+            activeBgClass={theme.switchBg}
+            onChange={setAutoZenOnFocus}
           />
           {isWakeLockSupported && (
             <ToggleRow

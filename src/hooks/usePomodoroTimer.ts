@@ -170,23 +170,21 @@ export function usePomodoroTimer({ durations, onComplete, onStart }: UsePomodoro
   );
 
   const toggleTimer = useCallback(() => {
-    setIsRunning((prev) => {
-      if (!prev) {
-        const seconds = timeLeft > 0 ? timeLeft : durations[mode] * 60;
-        if (timeLeft <= 0) setTimeLeft(seconds);
-        endTimeRef.current = Date.now() + seconds * 1000;
-        onStartRef.current?.();
-        return true;
-      } else {
-        if (endTimeRef.current !== null) {
-          const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
-          setTimeLeft(remaining);
-        }
-        endTimeRef.current = null;
-        return false;
+    if (!isRunning) {
+      const seconds = timeLeft > 0 ? timeLeft : durations[mode] * 60;
+      if (timeLeft <= 0) setTimeLeft(seconds);
+      endTimeRef.current = Date.now() + seconds * 1000;
+      setIsRunning(true);
+      onStartRef.current?.();
+    } else {
+      if (endTimeRef.current !== null) {
+        const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+        setTimeLeft(remaining);
       }
-    });
-  }, [durations, mode, timeLeft]);
+      endTimeRef.current = null;
+      setIsRunning(false);
+    }
+  }, [durations, isRunning, mode, timeLeft]);
 
   const resetTimer = useCallback(() => {
     endTimeRef.current = null;
