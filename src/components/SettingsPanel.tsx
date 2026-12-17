@@ -87,8 +87,8 @@ const NumberInput: React.FC<NumberInputProps> = ({
   };
 
   return (
-    <div className="flex items-center justify-between gap-4">
-      <label htmlFor={id} className="text-sm text-gray-700 dark:text-gray-300">
+    <div className="flex items-center justify-between gap-4 px-4 py-3">
+      <label htmlFor={id} className="text-[14px] text-[var(--apple-text)]">
         {label}
       </label>
       <div className="flex items-center gap-2">
@@ -101,9 +101,9 @@ const NumberInput: React.FC<NumberInputProps> = ({
           onBlur={handleBlur}
           min={min}
           max={max}
-          className={`w-16 text-center bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-2 py-1.5 text-sm tabular-nums focus:ring-2 ${focusRingClass} focus:outline-none transition-colors`}
+          className={`w-16 text-center bg-[var(--apple-surface-secondary)] text-[var(--apple-text)] rounded-[10px] px-2 py-1.5 text-sm tabular-nums border border-[var(--apple-hairline)] focus:outline-none focus-visible:ring-2 ${focusRingClass} transition-colors`}
         />
-        <span className="text-xs text-gray-500 dark:text-gray-400 w-9">{unit}</span>
+        <span className="text-xs text-[var(--apple-text-secondary)] w-9">{unit}</span>
       </div>
     </div>
   );
@@ -117,21 +117,21 @@ interface ToggleRowProps {
 }
 
 const ToggleRow: React.FC<ToggleRowProps> = ({ label, checked, activeBgClass, onChange }) => (
-  <div className="flex items-center justify-between gap-4">
-    <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
+  <div className="flex items-center justify-between gap-4 px-4 py-3">
+    <span className="text-[14px] text-[var(--apple-text)]">{label}</span>
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`w-11 h-6 rounded-full transition-colors cursor-pointer flex items-center px-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 ${
-        checked ? activeBgClass : 'bg-gray-200 dark:bg-gray-700'
+      className={`w-[46px] h-[28px] rounded-full apple-spring transition-colors duration-200 cursor-pointer flex items-center px-[2px] flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/25 dark:focus-visible:ring-white/30 ${
+        checked ? activeBgClass : 'bg-[var(--apple-fill)]'
       }`}
     >
       <span
-        className={`w-5 h-5 bg-white rounded-full shadow-sm transform transition-transform ${
-          checked ? 'translate-x-5' : 'translate-x-0'
+        className={`w-[24px] h-[24px] bg-white rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.22)] transform apple-spring transition-transform duration-200 ${
+          checked ? 'translate-x-[18px]' : 'translate-x-0'
         }`}
       />
     </button>
@@ -177,25 +177,28 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
     return (
       <section
         aria-label="Configuración"
-        className="mb-6 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md rounded-2xl p-5 sm:p-6 shadow-lg border border-gray-200/70 dark:border-gray-800 animate-fade-in transition-colors"
+        className="mb-6 apple-surface rounded-[22px] overflow-hidden animate-fade-in"
       >
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="font-semibold text-gray-900 dark:text-gray-100">Configuración</h2>
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b apple-divider">
+          <h2 className="font-semibold text-[16px] tracking-[-0.02em] text-[var(--apple-text)]">
+            Configuración
+          </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar configuración"
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center bg-[var(--apple-surface-secondary)] text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] transition-colors cursor-pointer"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        <div className="space-y-4">
+        <div className="p-4 sm:p-5 space-y-5">
           {/* Visual Theme Color Presets */}
           <div className="space-y-2.5">
-            <span className="text-sm font-medium text-gray-800 dark:text-gray-200 block">
-              Tema de color
+            <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--apple-text-secondary)] px-1 block">
+              Apariencia y color
             </span>
             <div
               role="radiogroup"
@@ -211,19 +214,19 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => setThemePreset(preset.id)}
-                    className={`flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 ${theme.ringFocus} ${
+                    className={`flex flex-col items-center gap-1.5 py-2.5 px-1.5 rounded-[14px] border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 ${theme.ringFocus} ${
                       isSelected
                         ? `${theme.softBg} ${theme.softBorder}`
-                        : 'bg-gray-50/80 dark:bg-gray-800/60 border-gray-200/70 dark:border-gray-700/70 hover:bg-gray-100 dark:hover:bg-gray-800'
+                        : 'bg-[var(--apple-surface-secondary)]/70 border-transparent hover:bg-[var(--apple-surface-secondary)]'
                     }`}
                   >
                     <span
-                      className="w-5 h-5 rounded-full shadow-xs ring-2 ring-white dark:ring-gray-900"
+                      className="w-5 h-5 rounded-full shadow-xs ring-2 ring-white dark:ring-[#1C1C1E]"
                       style={{
                         background: `linear-gradient(135deg, ${preset.swatchHex} 55%, ${preset.secondaryHex} 55%)`,
                       }}
                     />
-                    <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300 truncate max-w-full">
+                    <span className="text-[11px] font-medium text-[var(--apple-text)] truncate max-w-full">
                       {preset.label}
                     </span>
                   </button>
@@ -232,127 +235,143 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
             </div>
           </div>
 
-          <div className="border-t border-gray-100 dark:border-gray-800 my-4" />
-
-          <NumberInput
-            id="setting-pomodoro"
-            label="Pomodoro"
-            unit="min"
-            value={durations.pomodoro}
-            min={1}
-            max={999}
-            focusRingClass={theme.ringFocus}
-            onChange={(v) => setDurations({ ...durations, pomodoro: v })}
-          />
-          <NumberInput
-            id="setting-short-break"
-            label="Descanso corto"
-            unit="min"
-            value={durations.shortBreak}
-            min={1}
-            max={999}
-            focusRingClass={theme.ringFocus}
-            onChange={(v) => setDurations({ ...durations, shortBreak: v })}
-          />
-          <NumberInput
-            id="setting-long-break"
-            label="Descanso largo"
-            unit="min"
-            value={durations.longBreak}
-            min={1}
-            max={999}
-            focusRingClass={theme.ringFocus}
-            onChange={(v) => setDurations({ ...durations, longBreak: v })}
-          />
-          <NumberInput
-            id="setting-daily-goal"
-            label="Meta diaria"
-            unit="pom."
-            value={dailyGoal}
-            min={1}
-            max={24}
-            focusRingClass={theme.ringFocus}
-            onChange={setDailyGoal}
-          />
-
-          <div className="border-t border-gray-100 dark:border-gray-800 my-4" />
-
-          <ToggleRow
-            label="Auto-iniciar descansos"
-            checked={autoStartBreaks}
-            activeBgClass={theme.switchBg}
-            onChange={setAutoStartBreaks}
-          />
-          <ToggleRow
-            label="Auto-iniciar pomodoros"
-            checked={autoStartPomodoros}
-            activeBgClass={theme.switchBg}
-            onChange={setAutoStartPomodoros}
-          />
-          <ToggleRow
-            label="Auto-activar modo Zen al enfocar"
-            checked={autoZenOnFocus}
-            activeBgClass={theme.switchBg}
-            onChange={setAutoZenOnFocus}
-          />
-          {isWakeLockSupported && (
-            <ToggleRow
-              label="Mantener pantalla activa"
-              checked={keepScreenAwake}
-              activeBgClass={theme.switchBg}
-              onChange={setKeepScreenAwake}
-            />
-          )}
-
-          <div className="border-t border-gray-100 dark:border-gray-800 my-4" />
-
-          <ToggleRow
-            label="Efectos de sonido"
-            checked={soundEnabled}
-            activeBgClass={theme.switchBg}
-            onChange={setSoundEnabled}
-          />
-
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-              {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
-              <span className="text-xs">Volumen</span>
-            </div>
-            <div className="flex items-center gap-3 flex-1 max-w-[210px]">
-              <input
-                type="range"
-                min={0.1}
-                max={1}
-                step={0.1}
-                value={volume}
-                disabled={!soundEnabled}
-                aria-label="Volumen de sonido"
-                onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className={`w-full ${theme.accentRange} cursor-pointer disabled:opacity-40`}
+          {/* Inset Grouped List: Durations */}
+          <div>
+            <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--apple-text-secondary)] px-1 mb-2 block">
+              Temporizador y meta
+            </span>
+            <div className="rounded-[16px] bg-[var(--apple-surface-secondary)]/55 border border-[var(--apple-hairline)] divide-y divide-[var(--apple-hairline)] overflow-hidden">
+              <NumberInput
+                id="setting-pomodoro"
+                label="Pomodoro"
+                unit="min"
+                value={durations.pomodoro}
+                min={1}
+                max={999}
+                focusRingClass={theme.ringFocus}
+                onChange={(v) => setDurations({ ...durations, pomodoro: v })}
               />
-              <button
-                type="button"
-                onClick={onTestSound}
-                className="text-xs font-medium px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition-colors cursor-pointer flex-shrink-0"
-              >
-                Probar
-              </button>
+              <NumberInput
+                id="setting-short-break"
+                label="Descanso corto"
+                unit="min"
+                value={durations.shortBreak}
+                min={1}
+                max={999}
+                focusRingClass={theme.ringFocus}
+                onChange={(v) => setDurations({ ...durations, shortBreak: v })}
+              />
+              <NumberInput
+                id="setting-long-break"
+                label="Descanso largo"
+                unit="min"
+                value={durations.longBreak}
+                min={1}
+                max={999}
+                focusRingClass={theme.ringFocus}
+                onChange={(v) => setDurations({ ...durations, longBreak: v })}
+              />
+              <NumberInput
+                id="setting-daily-goal"
+                label="Meta diaria"
+                unit="pom."
+                value={dailyGoal}
+                min={1}
+                max={24}
+                focusRingClass={theme.ringFocus}
+                onChange={setDailyGoal}
+              />
             </div>
           </div>
 
-          <div className="border-t border-gray-100 dark:border-gray-800 my-4" />
+          {/* Inset Grouped List: Behavior */}
+          <div>
+            <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--apple-text-secondary)] px-1 mb-2 block">
+              Flujo de enfoque
+            </span>
+            <div className="rounded-[16px] bg-[var(--apple-surface-secondary)]/55 border border-[var(--apple-hairline)] divide-y divide-[var(--apple-hairline)] overflow-hidden">
+              <ToggleRow
+                label="Auto-iniciar descansos"
+                checked={autoStartBreaks}
+                activeBgClass={theme.switchBg}
+                onChange={setAutoStartBreaks}
+              />
+              <ToggleRow
+                label="Auto-iniciar pomodoros"
+                checked={autoStartPomodoros}
+                activeBgClass={theme.switchBg}
+                onChange={setAutoStartPomodoros}
+              />
+              <ToggleRow
+                label="Auto-activar modo Zen al enfocar"
+                checked={autoZenOnFocus}
+                activeBgClass={theme.switchBg}
+                onChange={setAutoZenOnFocus}
+              />
+              {isWakeLockSupported && (
+                <ToggleRow
+                  label="Mantener pantalla activa"
+                  checked={keepScreenAwake}
+                  activeBgClass={theme.switchBg}
+                  onChange={setKeepScreenAwake}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Inset Grouped List: Alerts & Sound */}
+          <div>
+            <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--apple-text-secondary)] px-1 mb-2 block">
+              Alertas
+            </span>
+            <div className="rounded-[16px] bg-[var(--apple-surface-secondary)]/55 border border-[var(--apple-hairline)] divide-y divide-[var(--apple-hairline)] overflow-hidden">
+              <ToggleRow
+                label="Efectos de sonido"
+                checked={soundEnabled}
+                activeBgClass={theme.switchBg}
+                onChange={setSoundEnabled}
+              />
+
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="flex items-center gap-2 text-[var(--apple-text-secondary)]">
+                  {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                  <span className="text-xs font-medium">Volumen</span>
+                </div>
+                <div className="flex items-center gap-3 flex-1 max-w-[220px]">
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={1}
+                    step={0.1}
+                    value={volume}
+                    disabled={!soundEnabled}
+                    aria-label="Volumen de sonido"
+                    onChange={(e) => setVolume(parseFloat(e.target.value))}
+                    className={`w-full ${theme.accentRange} cursor-pointer disabled:opacity-40`}
+                  />
+                  <button
+                    type="button"
+                    onClick={onTestSound}
+                    className="text-xs font-medium px-3 py-1 rounded-[10px] bg-[var(--apple-surface)] border border-[var(--apple-hairline)] text-[var(--apple-text)] hover:bg-[var(--apple-fill)] transition-colors cursor-pointer flex-shrink-0"
+                  >
+                    Probar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Ambient Sound / White Noise */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Waves size={16} className="text-gray-500 dark:text-gray-400" />
-                <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between px-1">
+              <div className="flex items-center gap-1.5">
+                <Waves size={15} className="text-[var(--apple-text-secondary)]" />
+                <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--apple-text-secondary)]">
                   Sonido ambiente
                 </span>
               </div>
               {selectedAmbient && (
-                <span className="text-xs text-gray-400 dark:text-gray-500">
+                <span className="text-xs text-[var(--apple-text-tertiary)]">
                   {selectedAmbient.description}
                 </span>
               )}
@@ -372,10 +391,10 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => setAmbientSound(item.id)}
-                    className={`px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer text-center border focus:outline-none focus-visible:ring-2 ${theme.ringFocus} ${
+                    className={`px-3 py-2 rounded-[12px] text-xs font-medium transition-all cursor-pointer text-center border focus:outline-none focus-visible:ring-2 ${theme.ringFocus} ${
                       isSelected
                         ? `${theme.pillActive} border-transparent`
-                        : 'bg-gray-50 dark:bg-gray-800/70 text-gray-700 dark:text-gray-300 border-gray-200/70 dark:border-gray-700/70 hover:bg-gray-100 dark:hover:bg-gray-800'
+                        : 'bg-[var(--apple-surface-secondary)]/70 text-[var(--apple-text)] border-transparent hover:bg-[var(--apple-surface-secondary)]'
                     }`}
                   >
                     {item.label}
@@ -385,9 +404,11 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
             </div>
 
             {ambientSound !== 'none' && (
-              <div className="space-y-3 pt-1">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs text-gray-500 dark:text-gray-400">Volumen ambiente</span>
+              <div className="rounded-[16px] bg-[var(--apple-surface-secondary)]/55 border border-[var(--apple-hairline)] divide-y divide-[var(--apple-hairline)] overflow-hidden">
+                <div className="flex items-center justify-between gap-3 px-4 py-3">
+                  <span className="text-xs font-medium text-[var(--apple-text-secondary)]">
+                    Volumen ambiente
+                  </span>
                   <div className="flex items-center gap-3 flex-1 max-w-[230px]">
                     <input
                       type="range"
@@ -402,10 +423,10 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
                     <button
                       type="button"
                       onClick={onTogglePreviewAmbient}
-                      className={`text-xs font-medium px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex-shrink-0 ${
+                      className={`text-xs font-medium px-3 py-1 rounded-[10px] transition-colors cursor-pointer flex-shrink-0 ${
                         isPreviewingAmbient
                           ? `${theme.pillActive}`
-                          : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200'
+                          : 'bg-[var(--apple-surface)] border border-[var(--apple-hairline)] text-[var(--apple-text)] hover:bg-[var(--apple-fill)]'
                       }`}
                     >
                       {isPreviewingAmbient ? 'Detener' : 'Escuchar'}
@@ -423,13 +444,14 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
             )}
           </div>
 
-          <div className="border-t border-gray-100 dark:border-gray-800 pt-4 flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-gray-400">Datos locales</span>
+          {/* Data Reset Footer */}
+          <div className="pt-2 border-t apple-divider flex items-center justify-between px-1">
+            <span className="text-xs text-[var(--apple-text-tertiary)]">Datos locales</span>
             {!confirmReset ? (
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FF3B30] hover:opacity-80 cursor-pointer py-1"
               >
                 <Trash2 size={14} />
                 Reiniciar estadísticas
@@ -439,7 +461,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="text-xs px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 cursor-pointer"
+                  className="text-xs px-3 py-1.5 rounded-[10px] bg-[var(--apple-surface-secondary)] text-[var(--apple-text)] cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -449,7 +471,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = React.memo(
                     onResetStats();
                     setConfirmReset(false);
                   }}
-                  className="text-xs px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium cursor-pointer"
+                  className="text-xs px-3 py-1.5 rounded-[10px] bg-[#FF3B30] hover:bg-[#D70015] text-white font-semibold cursor-pointer"
                 >
                   Confirmar borrado
                 </button>

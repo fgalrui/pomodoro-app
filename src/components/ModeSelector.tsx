@@ -14,13 +14,23 @@ const MODES: PomodoroMode[] = ['pomodoro', 'shortBreak', 'longBreak'];
 
 const ModeSelector: React.FC<ModeSelectorProps> = React.memo(
   ({ mode, themePreset, focusLocked = false, onSelectMode }) => {
+    const activeIndex = Math.max(0, MODES.indexOf(mode));
+    const activeTheme = getModeTheme(themePreset, mode);
+
     return (
       <div
         role="tablist"
         aria-label="Seleccionar modo del temporizador"
         className="flex justify-center mb-6"
       >
-        <div className="inline-flex items-center p-1 bg-white/70 dark:bg-gray-900/70 backdrop-blur-md rounded-2xl border border-gray-200/70 dark:border-gray-800 shadow-sm">
+        <div className="relative grid grid-cols-3 p-1 rounded-[14px] w-full max-w-[400px] bg-[var(--apple-fill)] border border-[var(--apple-hairline)]">
+          {/* Sliding active thumb (concentric: outer 14px = inner 10px + 4px padding) */}
+          <div
+            aria-hidden="true"
+            className="apple-spring transition-transform duration-300 absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-[10px] bg-white dark:bg-[#3A3A3C] shadow-[0_1px_4px_rgba(0,0,0,0.08),0_0.5px_1px_rgba(0,0,0,0.04)] dark:shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+            style={{ transform: `translateX(${activeIndex * 100}%)` }}
+          />
+
           {MODES.map((item) => {
             const isActive = item === mode;
             const isLockedTarget = focusLocked && !isActive;
@@ -37,14 +47,14 @@ const ModeSelector: React.FC<ModeSelectorProps> = React.memo(
                     : undefined
                 }
                 onClick={() => onSelectMode(item)}
-                className={`px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer inline-flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 ${itemTheme.ringFocus} ${
+                className={`relative z-10 min-h-[36px] px-2 py-1.5 rounded-[10px] text-xs sm:text-[13px] transition-colors cursor-pointer inline-flex items-center justify-center gap-1 focus:outline-none focus-visible:ring-2 ${activeTheme.ringFocus} ${
                   isActive
-                    ? itemTheme.pillActive
-                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
+                    ? 'font-semibold text-[var(--apple-text)]'
+                    : 'font-medium text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)]'
                 }`}
               >
-                {isLockedTarget && <Lock size={12} className="opacity-65" />}
-                {itemTheme.shortLabel}
+                {isLockedTarget && <Lock size={11} className="opacity-60 flex-shrink-0" />}
+                <span className="truncate">{itemTheme.shortLabel}</span>
               </button>
             );
           })}

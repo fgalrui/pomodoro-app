@@ -425,16 +425,14 @@ const AppShell: React.FC<AppShellProps> = React.memo(
       Notification.permission !== 'denied';
 
     return (
-      <div
-        className={`min-h-[100dvh] bg-gradient-to-br ${theme.pageBg} transition-colors duration-700 flex flex-col items-center justify-center px-4 py-6 sm:py-10 font-sans relative`}
-      >
-        {/* Discreet Exit Zen Mode floating button */}
+      <div className="min-h-[100dvh] bg-[var(--apple-canvas)] text-[var(--apple-text)] transition-colors duration-500 flex flex-col items-center justify-center px-4 py-6 sm:py-10 relative">
+        {/* Discreet Exit Zen Mode floating button (Frosted Vibrancy) */}
         <button
           type="button"
           onClick={handleToggleZenMode}
           tabIndex={isZenMode ? 0 : -1}
           aria-hidden={!isZenMode}
-          className={`fixed top-4 right-4 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/85 dark:bg-gray-900/85 backdrop-blur-md text-gray-600 dark:text-gray-300 border border-gray-200/70 dark:border-gray-800 shadow-sm hover:bg-white dark:hover:bg-gray-800 transition-all duration-300 cursor-pointer ${
+          className={`fixed top-4 right-4 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium apple-glass text-[var(--apple-text)] shadow-sm hover:opacity-90 apple-spring transition-all duration-300 active:scale-[0.97] cursor-pointer ${
             isZenMode
               ? 'opacity-100 translate-y-0 pointer-events-auto'
               : 'opacity-0 -translate-y-2 pointer-events-none'
@@ -449,26 +447,26 @@ const AppShell: React.FC<AppShellProps> = React.memo(
         <div className="w-full max-w-xl">
           {/* Header with smooth Zen transition */}
           <div
-            className={`grid transition-all duration-500 ease-out ${
+            className={`grid apple-spring transition-all duration-500 ${
               isZenMode
                 ? 'grid-rows-[0fr] opacity-0 pointer-events-none'
                 : 'grid-rows-[1fr] opacity-100'
             }`}
           >
             <div className="overflow-hidden">
-              <header className="text-center mb-6 sm:mb-8 relative">
-                <h1 className="text-3xl sm:text-4xl font-light tracking-tight text-gray-900 dark:text-gray-50 mb-1">
+              <header className="text-center mb-6 sm:mb-7 relative pt-1">
+                <h1 className="text-2xl sm:text-[32px] font-semibold tracking-[-0.025em] leading-tight text-[var(--apple-text)] mb-1">
                   Pomodoro
                 </h1>
-                <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm">
-                  Técnica Pomodoro · Enfoque Total
+                <p className="text-[var(--apple-text-secondary)] text-xs sm:text-[13px] font-medium">
+                  Enfoque Total
                 </p>
 
-                <div className="absolute top-0 right-0 flex items-center gap-0.5 sm:gap-1">
+                <div className="absolute top-0 right-0 flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => setShowAnalytics(true)}
-                    className="p-2 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/60 dark:hover:bg-gray-800/60 transition-colors cursor-pointer"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] hover:bg-[var(--apple-fill)] transition-colors cursor-pointer"
                     aria-label="Estadísticas e historial"
                     title="Estadísticas e historial"
                   >
@@ -477,43 +475,43 @@ const AppShell: React.FC<AppShellProps> = React.memo(
                   <button
                     type="button"
                     onClick={handleToggleZenMode}
-                    className="p-2 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/60 dark:hover:bg-gray-800/60 transition-colors cursor-pointer"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] hover:bg-[var(--apple-fill)] transition-colors cursor-pointer"
                     aria-label="Activar modo Zen (Z)"
                     title="Modo Zen (Z)"
                   >
-                    <Maximize2 size={18} />
+                    <Maximize2 size={17} />
                   </button>
                   <button
                     type="button"
                     onClick={() => setSoundEnabled(!soundEnabled)}
-                    className="p-2 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/60 dark:hover:bg-gray-800/60 transition-colors cursor-pointer"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] hover:bg-[var(--apple-fill)] transition-colors cursor-pointer"
                     aria-label={soundEnabled ? 'Silenciar alertas' : 'Activar alertas'}
                     title={soundEnabled ? 'Silenciar alertas' : 'Activar alertas'}
                   >
-                    {soundEnabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
+                    {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsDarkMode(!isDarkMode)}
-                    className="p-2 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/60 dark:hover:bg-gray-800/60 transition-colors cursor-pointer"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] hover:bg-[var(--apple-fill)] transition-colors cursor-pointer"
                     aria-label={isDarkMode ? 'Activar tema claro' : 'Activar tema oscuro'}
                     title={isDarkMode ? 'Tema claro' : 'Tema oscuro'}
                   >
-                    {isDarkMode ? <Sun size={19} /> : <Moon size={19} />}
+                    {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowSettings((prev) => !prev)}
-                    className={`p-2 rounded-xl transition-colors cursor-pointer ${
+                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                       showSettings
-                        ? 'text-gray-900 dark:text-white bg-white/80 dark:bg-gray-800'
-                        : 'text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/60 dark:hover:bg-gray-800/60'
+                        ? 'text-[var(--apple-text)] bg-[var(--apple-fill)]'
+                        : 'text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] hover:bg-[var(--apple-fill)]'
                     }`}
                     aria-label="Configuración"
                     aria-expanded={showSettings}
                     title="Configuración"
                   >
-                    <Settings size={19} />
+                    <Settings size={18} />
                   </button>
                 </div>
 
@@ -521,9 +519,9 @@ const AppShell: React.FC<AppShellProps> = React.memo(
                   <button
                     type="button"
                     onClick={requestPermission}
-                    className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 rounded-full text-xs sm:text-sm hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors cursor-pointer"
+                    className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#FF9500]/12 text-[#B45309] dark:text-[#FF9F0A] border border-[#FF9500]/25 rounded-full text-xs font-medium hover:opacity-85 transition-opacity cursor-pointer"
                   >
-                    <Bell size={15} />
+                    <Bell size={14} />
                     Activar notificaciones de escritorio
                   </button>
                 )}
@@ -533,13 +531,15 @@ const AppShell: React.FC<AppShellProps> = React.memo(
                     <button
                       type="button"
                       onClick={() => setShowSettings(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-white/70 dark:bg-gray-900/70 text-gray-600 dark:text-gray-300 border border-gray-200/70 dark:border-gray-800 hover:bg-white dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs apple-glass text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] transition-colors cursor-pointer"
                       title="Configurar sonido ambiente"
                     >
                       <Waves
                         size={13}
                         className={
-                          shouldPlayAmbient ? `${theme.softText} animate-pulse` : 'text-gray-400'
+                          shouldPlayAmbient
+                            ? `${theme.softText} animate-pulse`
+                            : 'text-[var(--apple-text-tertiary)]'
                         }
                       />
                       <span>
@@ -654,27 +654,27 @@ const AppShell: React.FC<AppShellProps> = React.memo(
               <SessionHistory theme={theme} sessions={todaySessions} />
 
               {/* Subtle keyboard shortcuts hint (desktop) */}
-              <footer className="hidden sm:flex items-center justify-center gap-4 mt-6 text-[11px] text-gray-400 dark:text-gray-500 select-none">
+              <footer className="hidden sm:flex items-center justify-center gap-4 mt-6 text-[11px] text-[var(--apple-text-tertiary)] select-none">
                 <span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white/70 dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 font-mono">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--apple-surface)] border border-[var(--apple-hairline)]">
                     Espacio
                   </kbd>{' '}
                   Iniciar / Pausar
                 </span>
                 <span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white/70 dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 font-mono">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--apple-surface)] border border-[var(--apple-hairline)]">
                     R
                   </kbd>{' '}
                   Reiniciar
                 </span>
                 <span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white/70 dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 font-mono">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--apple-surface)] border border-[var(--apple-hairline)]">
                     S
                   </kbd>{' '}
                   Saltar
                 </span>
                 <span>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white/70 dark:bg-gray-900/70 border border-gray-200 dark:border-gray-800 font-mono">
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--apple-surface)] border border-[var(--apple-hairline)]">
                     Z
                   </kbd>{' '}
                   Modo Zen

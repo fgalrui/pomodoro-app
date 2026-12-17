@@ -123,27 +123,27 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
         role="dialog"
         aria-modal="true"
         aria-labelledby="analytics-modal-title"
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-950/55 backdrop-blur-xs animate-fade-in"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm animate-fade-in"
         onClick={onClose}
       >
         <div
-          className="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-gray-900 rounded-3xl p-5 sm:p-6 shadow-2xl border border-gray-200/80 dark:border-gray-800"
+          className="w-full max-w-lg max-h-[90dvh] overflow-y-auto apple-surface rounded-[24px] p-5 sm:p-6 shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-center justify-between mb-5">
-            <div className="flex items-center gap-2.5">
-              <div className={`p-2 rounded-xl ${theme.softBg}`}>
+            <div className="flex items-center gap-3">
+              <div className={`p-2.5 rounded-[12px] ${theme.softBg}`}>
                 <BarChart3 size={18} className={theme.softText} />
               </div>
               <div>
                 <h2
                   id="analytics-modal-title"
-                  className="font-semibold text-gray-900 dark:text-gray-100 text-base"
+                  className="font-semibold tracking-[-0.02em] text-[var(--apple-text)] text-base"
                 >
                   Estadísticas e historial
                 </h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-[var(--apple-text-secondary)]">
                   Últimos {rangeDays} días · acumulado total {lifetimeMinutes} min
                 </p>
               </div>
@@ -154,72 +154,72 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
               autoFocus
               onClick={onClose}
               aria-label="Cerrar estadísticas"
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full flex items-center justify-center bg-[var(--apple-surface-secondary)] text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)] transition-colors cursor-pointer"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
 
           {/* KPI Summary Row */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
-            <div className="rounded-2xl bg-gray-50 dark:bg-gray-800/70 p-3.5 text-center border border-gray-100 dark:border-gray-800">
-              <div className="flex items-center justify-center gap-1 text-amber-500 mb-1">
+            <div className="rounded-[16px] bg-[var(--apple-surface-secondary)]/75 p-3.5 text-center border border-[var(--apple-hairline)]">
+              <div className="flex items-center justify-center gap-1 text-[#FF9500] mb-1">
                 <Flame size={15} />
-                <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
+                <span className="text-[11px] font-medium text-[var(--apple-text-secondary)]">
                   Racha
                 </span>
               </div>
-              <div className="text-2xl font-light text-gray-900 dark:text-gray-50 tabular-nums">
+              <div className="text-2xl font-light text-[var(--apple-text)] tabular-nums">
                 {summary.currentStreak}
-                <span className="text-xs text-gray-400 ml-0.5">d</span>
+                <span className="text-xs text-[var(--apple-text-tertiary)] ml-0.5">d</span>
               </div>
-              <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+              <div className="text-[10px] text-[var(--apple-text-tertiary)] mt-0.5">
                 récord: {summary.bestStreak} d
               </div>
             </div>
 
-            <div className="rounded-2xl bg-gray-50 dark:bg-gray-800/70 p-3.5 text-center border border-gray-100 dark:border-gray-800">
-              <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">
+            <div className="rounded-[16px] bg-[var(--apple-surface-secondary)]/75 p-3.5 text-center border border-[var(--apple-hairline)]">
+              <div className="text-[11px] font-medium text-[var(--apple-text-secondary)] mb-1">
                 Promedio
               </div>
-              <div className="text-2xl font-light text-gray-900 dark:text-gray-50 tabular-nums">
+              <div className="text-2xl font-light text-[var(--apple-text)] tabular-nums">
                 {summary.averageDailyMinutes}
-                <span className="text-xs text-gray-400 ml-0.5">m</span>
+                <span className="text-xs text-[var(--apple-text-tertiary)] ml-0.5">m</span>
               </div>
-              <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">por día</div>
+              <div className="text-[10px] text-[var(--apple-text-tertiary)] mt-0.5">por día</div>
             </div>
 
-            <div className="rounded-2xl bg-gray-50 dark:bg-gray-800/70 p-3.5 text-center border border-gray-100 dark:border-gray-800">
-              <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">
+            <div className="rounded-[16px] bg-[var(--apple-surface-secondary)]/75 p-3.5 text-center border border-[var(--apple-hairline)]">
+              <div className="text-[11px] font-medium text-[var(--apple-text-secondary)] mb-1">
                 Periodo
               </div>
-              <div className="text-2xl font-light text-gray-900 dark:text-gray-50 tabular-nums">
+              <div className="text-2xl font-light text-[var(--apple-text)] tabular-nums">
                 {summary.totalRangeSessions}
               </div>
-              <div className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+              <div className="text-[10px] text-[var(--apple-text-tertiary)] mt-0.5">
                 {summary.totalRangeMinutes} min
               </div>
             </div>
           </div>
 
           {/* Range Switcher + Hover Readout */}
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 h-4">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs text-[var(--apple-text-secondary)] h-4">
               {hoveredPoint
                 ? `${hoveredPoint.date}: ${hoveredPoint.sessions} pomodoros (${hoveredPoint.minutes} min)`
                 : `Meta diaria: ${dailyGoal} pomodoros`}
             </span>
 
-            <div className="inline-flex p-0.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-xs">
+            <div className="inline-flex p-0.5 rounded-[10px] bg-[var(--apple-fill)] text-xs">
               {([7, 14] as const).map((days) => (
                 <button
                   key={days}
                   type="button"
                   onClick={() => setRangeDays(days)}
-                  className={`px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-[8px] font-medium transition-all cursor-pointer ${
                     rangeDays === days
-                      ? theme.pillActive
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200'
+                      ? 'bg-white dark:bg-[#3A3A3C] text-[var(--apple-text)] shadow-xs'
+                      : 'text-[var(--apple-text-secondary)] hover:text-[var(--apple-text)]'
                   }`}
                 >
                   {days} días
@@ -229,14 +229,13 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
           </div>
 
           {/* Pure SVG Bar Chart */}
-          <div className="rounded-2xl bg-gray-50/80 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800 p-3 mb-5">
+          <div className="rounded-[18px] bg-[var(--apple-surface-secondary)]/55 border border-[var(--apple-hairline)] p-3.5 mb-5">
             <svg
               viewBox="0 0 420 156"
               className="w-full h-40 overflow-visible"
               role="img"
               aria-label={`Gráfico de pomodoros de los últimos ${rangeDays} días`}
             >
-              {/* Daily goal dashed line */}
               <line
                 x1="8"
                 x2="412"
@@ -244,18 +243,16 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
                 y2={goalLineY}
                 stroke="currentColor"
                 strokeDasharray="4 4"
-                className="text-gray-300 dark:text-gray-700"
+                className="text-black/15 dark:text-white/15"
                 strokeWidth="1"
               />
-
-              {/* Baseline */}
               <line
                 x1="8"
                 x2="412"
                 y1="128"
                 y2="128"
                 stroke="currentColor"
-                className="text-gray-200 dark:text-gray-800"
+                className="text-black/10 dark:text-white/10"
                 strokeWidth="1"
               />
 
@@ -264,9 +261,7 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
                 const barWidth = Math.min(26, slotWidth * 0.56);
                 const x = 8 + idx * slotWidth + (slotWidth - barWidth) / 2;
                 const barHeight =
-                  point.sessions > 0
-                    ? Math.max(6, (point.sessions / maxSessions) * 108)
-                    : 3;
+                  point.sessions > 0 ? Math.max(6, (point.sessions / maxSessions) * 108) : 3;
                 const y = 128 - barHeight;
                 const isHovered = hoveredDate === point.date;
 
@@ -280,7 +275,6 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
                     <title>
                       {point.date}: {point.sessions} pomodoros ({point.minutes} min)
                     </title>
-                    {/* Invisible hit area */}
                     <rect
                       x={8 + idx * slotWidth}
                       y="10"
@@ -299,7 +293,7 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
                           ? `${theme.ringFill} transition-opacity duration-200 ${
                               isHovered ? 'opacity-100' : 'opacity-85'
                             }`
-                          : 'fill-gray-200 dark:fill-gray-700'
+                          : 'fill-black/10 dark:fill-white/15'
                       }
                     />
                     {point.sessions > 0 && (
@@ -307,7 +301,7 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
                         x={x + barWidth / 2}
                         y={y - 5}
                         textAnchor="middle"
-                        className="fill-gray-500 dark:fill-gray-400 text-[9px] font-medium tabular-nums"
+                        className="fill-[var(--apple-text-secondary)] text-[9px] font-medium tabular-nums"
                       >
                         {point.sessions}
                       </text>
@@ -316,7 +310,7 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
                       x={x + barWidth / 2}
                       y="145"
                       textAnchor="middle"
-                      className="fill-gray-400 dark:fill-gray-500 text-[9px]"
+                      className="fill-[var(--apple-text-tertiary)] text-[9px]"
                     >
                       {point.shortLabel}
                     </text>
@@ -327,16 +321,16 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
           </div>
 
           {/* Export / Import Backup Actions */}
-          <div className="border-t border-gray-100 dark:border-gray-800 pt-4">
+          <div className="border-t apple-divider pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
+              <span className="text-xs font-medium text-[var(--apple-text-secondary)]">
                 Exportar e importar datos
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleExportCSV}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium bg-[var(--apple-surface-secondary)] hover:bg-[var(--apple-fill)] text-[var(--apple-text)] transition-colors cursor-pointer"
                 >
                   <Download size={14} />
                   CSV
@@ -344,7 +338,7 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
                 <button
                   type="button"
                   onClick={handleExportJSON}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-medium bg-[var(--apple-surface-secondary)] hover:bg-[var(--apple-fill)] text-[var(--apple-text)] transition-colors cursor-pointer"
                 >
                   <Download size={14} />
                   Backup JSON
@@ -352,7 +346,7 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium ${theme.buttonBg} transition-colors cursor-pointer`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-semibold ${theme.buttonBg} transition-colors cursor-pointer`}
                 >
                   <Upload size={14} />
                   Importar
@@ -371,9 +365,7 @@ const AnalyticsModal: React.FC<AnalyticsModalProps> = React.memo(
               <p
                 role="status"
                 className={`mt-2.5 text-xs ${
-                  feedback.type === 'ok'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-rose-600 dark:text-rose-400'
+                  feedback.type === 'ok' ? 'text-[#34C759]' : 'text-[#FF3B30]'
                 }`}
               >
                 {feedback.text}
