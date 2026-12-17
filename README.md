@@ -95,8 +95,10 @@ pomodoro-app/
 ├── public/
 │   └── icon.svg            # Icono vectorial de la app / PWA
 ├── src/
-│   ├── components/         # ModeSelector, TimerCard, StatsGrid, SessionHistory, SettingsPanel, icons
-│   ├── hooks/              # usePomodoroTimer, useAudio, useFavicon, useNotification, useWakeLock, usePersistentState
+│   ├── components/         # ModeSelector, TimerCard, TaskList, StatsGrid, SessionHistory, SettingsPanel, AnalyticsModal, FocusGuardModal, icons
+│   ├── context/            # TimerContext (aislamiento de ticks 1Hz)
+│   ├── hooks/              # usePomodoroTimer, useAudio, useAmbientSound, useFavicon, useNotification, useWakeLock, usePersistentState
+│   ├── utils/              # analytics.ts y tests unitarios (analytics.test.ts)
 │   ├── App.tsx
 │   ├── constants.ts
 │   ├── index.css
@@ -105,5 +107,6 @@ pomodoro-app/
 ├── index.html
 ├── package.json
 ├── tsconfig.json
-└── vite.config.ts
+├── vite.config.ts
+└── vitest.config.ts
 ```
